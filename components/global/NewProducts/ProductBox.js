@@ -27,19 +27,6 @@ export default function ProductBox({_id, title, description, price, images}) {
           </p>
           <div className="grid grid-cols-2 gap-[8px]">
             <div>
-                <Link 
-                  href={'/products/'+_id}
-                  className="
-                    mt-5 w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12 md:text-xl 
-                    shadow-[0_0_0_3px_#000000_inset] px-3 py-2 md:px-6 md:py-4 bg-transparent border
-                    border-white text-white  rounded-lg font-normal transform 
-                    transition duration-400 hover:-translate-y-1 text-base
-                  "
-                >
-                  Leer+
-                </Link>
-              </div>
-            <div>
               <button 
                 onClick={() => addProduct(_id)}
                 className="
@@ -52,6 +39,21 @@ export default function ProductBox({_id, title, description, price, images}) {
               >
                   + <CartIcon className="ml-[1.2px] h-[16px] md:h-4 lg:h-5" />
               </button>  
+            </div>
+            <div>
+              <Link 
+                href={'/products/'+_id}
+                onClick={() => addProduct(_id)}
+                className="
+                    mt-5 w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12 md:text-xl items-center justify-center z-40
+                    font-thin md:font-medium focus:outline-none 
+                    shadow-[0_0_0_3px_#000000_inset] px-3 py-4 bg-transparent border
+                    border-white text-white  rounded-lg transform 
+                  transition duration-400 hover:-translate-y-1 text-base
+                  "
+              >
+                  +Info 
+              </Link>  
             </div>
             
           </div>

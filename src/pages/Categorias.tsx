@@ -1,6 +1,6 @@
 import React from 'react'
 import Navbar from '../../components/global/Navbar'
-import { LampComponentCategorias } from '../../components/global/lampOfertas'
+import { LampComponentCategorias } from '../../components/global/lampCategorias'
 
 type Props = {}
 

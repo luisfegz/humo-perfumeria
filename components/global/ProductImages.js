@@ -8,14 +8,19 @@ const Image = styled.img`
 `;
 
 const BigImage = styled.img`
-    max-width: 100%;
-    max-height: 200px;
+    max-width: 110%;
+    max-height: 1080px;
+    @media screen and (min-width: 768px) {
+        max-width: 90%;
+        max-height: 1080px;
+    };
 `;
 const ImageButtons = styled.div`
     display: flex;
     gap: 10px;
     flex-grow: 0;
     margin-top: 10px;
+    
 `;
 const ImageButton = styled.div`
     border: 2px solid #ccc;
@@ -24,8 +29,8 @@ const ImageButton = styled.div`
     ` : `
       border-color: transparent;
     `}
-    height: 40px;
-    padding: 2px;
+    height: 50px;
+    padding: 0.85px;
     cursor: pointer;
     border-radius: 5px;
   `;

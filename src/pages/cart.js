@@ -4,7 +4,7 @@ import WhatsAppIcon from '../../components/icons/WhatsAppIcon'
 import { Label } from "../../components/ui/label";
 import { Input } from "../../components/ui/input";
 import { Select } from "../../components/ui/select";
-import { cn } from '../../components/utils/cn'
+import { cn } from '../../components/utils/cn';
 import { CartContext } from '../../components/global/CartContext';
 import CartIcon from '../../components/icons/CartIcon';
 import axios from 'axios';
@@ -166,12 +166,12 @@ export default function CartPage() {
                 <Table>
                   <thead>
                     <tr>
-                      <th>Producto</th>
-                      <th>Peso</th>
-                      <th>Sabor</th>
+                      <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                      <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                      <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
                       {/*<th>Precio por Unidad</th>*/}
-                      <th>Cantidad</th>
-                      <th>Total</th>
+                      <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                      <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
                     </tr>
                   </thead>
                   {/* Mostrar productos en la tabla */}
@@ -220,11 +220,13 @@ export default function CartPage() {
                               {(quantity * weightPrice.priceUnit).toLocaleString("es-CO", { style: "currency", currency: "COP" })}
                             </td>
                           </tr>
+                          
                         );
                       })
                     )}
 
                     {/* Fila Total */}
+                    
                     <tr>
                       <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
                         Total de la compra:
@@ -356,9 +358,8 @@ export default function CartPage() {
             )}
             </div>
         </section>
-        <section className="w-full mt-20 inset-0 h-screen">
-          
-        </section>
+        {/* h-full was begore exactly riht here --> */}
+        <section className="w-full mt-1 inset-0 h-[587px]"/>
       </main>
     </>
   )

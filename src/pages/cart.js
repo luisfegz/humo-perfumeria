@@ -364,7 +364,7 @@ export default function CartPage() {
             </div>
         </section>
         {/* h-full was begore exactly riht here --> */}
-        <section className="w-full mt-1 inset-0 h-[587px]"/>
+        <section className="w-full mt-1 inset-0 h-[1200px]"/>
       </main>
     </>
   )

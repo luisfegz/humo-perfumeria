@@ -99,32 +99,32 @@ export default function CartPage() {
     const postalCode = document.getElementById('postalCode').value;
     const departamento = document.getElementById('departamento').value;
   
-    let totalItems = 0; // Para contar el total de productos en el carrito
+    let totalItems = 0; // Contador para el total de productos
     let message = `Hola, me gustaría realizar un pedido con los siguientes detalles:\n\n`;
   
+    // Procesar cada producto en el carrito
     cartProducts.forEach((cartItem) => {
-      const product = findProduct(products, cartItem.id, cartItem.weight, cartItem.flavor);
+      const product = products.find(
+        (p) =>
+          p._id === cartItem.id &&
+          p.weightAndPrices.some((w) => w.weight === cartItem.weight) &&
+          p.flavors.includes(cartItem.flavor)
+      );
+  
       if (product) {
         const subtotal = cartItem.quantity * cartItem.priceUnit;
         totalItems += cartItem.quantity;
   
-        // Calcular la cantidad total de proteínas si el producto tiene esta propiedad
-        const proteinPerWeight = product.proteinPerWeight || 0; // g de proteína por unidad de peso (e.g., 1kg = 1000g)
-        const totalProtein = proteinPerWeight * parseFloat(cartItem.weight);
-  
+        // Construir el mensaje para el producto actual
         message += `- ${product.title} 
-        (Peso: ${cartItem.weight}, Sabor: ${cartItem.flavor}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
-        
-        if (proteinPerWeight) {
-          message += `   Total de proteínas: ${totalProtein} g\n`;
-        }
+          (Peso: ${cartItem.weight}, Sabor: ${cartItem.flavor}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
       }
     });
   
+    // Agregar el total general y los datos de contacto al mensaje
     message += `\nCantidad total de productos: ${totalItems}\n`;
     message += `Total de la compra: ${totalGeneral.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n\n`;
-
-    // Datos de contacto
+  
     message += `Datos de contacto:\n`;
     message += `Nombre: ${name}\n`;
     message += `Email: ${email}\n`;
@@ -132,8 +132,8 @@ export default function CartPage() {
     message += `Ciudad: ${city}\n`;
     message += `Código Postal: ${postalCode}\n`;
     message += `Departamento: ${departamento}\n`;
-
-    // URL de WhatsApp con el mensaje codificado
+  
+    // Enviar mensaje a WhatsApp
     const whatsappURL = `https://wa.me/573023639624?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, '_blank');
   }

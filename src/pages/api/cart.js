@@ -1,24 +1,39 @@
-import {mongooseConnect} from '../../../lib/mongoose.js'
-import {Product} from '../../../models/Product.js'
+import { mongooseConnect } from "../../../lib/mongoose.js";
+import { Product } from "../../../models/Product.js";
 
 export default async function handle(req, res) {
-  await mongooseConnect();
-  const ids = req.body.ids.map((item) => item.id); // Extraer solo los IDs
-  const products = await Product.find({ _id: { $in: ids } });
+  try {
+    await mongooseConnect();
 
-  // Añadir los datos del peso y precio correspondiente a cada producto
-  const enhancedProducts = products.map((product) => {
-    const cartItem = req.body.ids.find((item) => item.id === product._id.toString());
-    const weightPrice = product.weightAndPrices.find(
-      (wp) => wp.weight === cartItem.weight
-    );
-    return {
-      ...product.toObject(),
-      selectedWeight: cartItem.weight,
-      selectedPrice: weightPrice ? weightPrice.priceUnit : product.price,
-      selectedFlavor: cartItem.flavor,
-    };
-  });
+    // Extraer solo los IDs de los productos desde el carrito
+    const ids = req.body.ids.map((item) => item.id);
+    const products = await Product.find({ _id: { $in: ids } });
 
-  res.json(enhancedProducts);
+    // Procesar los productos para añadir datos específicos
+    const enhancedProducts = products.map((product) => {
+      const cartItem = req.body.ids.find((item) => item.id === product._id.toString());
+
+      // Validar que el peso exista en weightAndPrices
+      const weightPrice = product.weightAndPrices.find(
+        (wp) => wp.weight === cartItem.weight
+      );
+
+      // Validar que el sabor exista en el arreglo de sabores del producto
+      const validFlavor = product.flavors.includes(cartItem.flavor)
+        ? cartItem.flavor
+        : null;
+
+      return {
+        ...product.toObject(),
+        selectedWeight: weightPrice ? weightPrice.weight : null,
+        selectedPrice: weightPrice ? weightPrice.priceUnit : null,
+        selectedFlavor: validFlavor,
+      };
+    });
+
+    res.json(enhancedProducts);
+  } catch (error) {
+    console.error("Error en la API /cart:", error);
+    res.status(500).json({ error: "Ocurrió un error al procesar el carrito" });
+  }
 }

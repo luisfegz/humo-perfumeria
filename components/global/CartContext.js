@@ -19,33 +19,45 @@ export function CartContextProvider({ children }) {
     }
   }, []);
 
-  function addProduct(productId, weight, priceUnit, flavor) {
+  function addProduct(id, weight, priceUnit, flavor) {
+    if (!id || !weight || !priceUnit || !flavor) {
+      console.error("Faltan datos para agregar el producto al carrito.");
+      return;
+    }
+
     setCartProducts((prev) => {
+      // Identificar si existe un producto con las mismas propiedades únicas
       const existingIndex = prev.findIndex(
-        (p) => p.id === productId && p.weight === weight
+        (item) =>
+          item.id === id &&
+          item.weight === weight &&
+          item.flavor === flavor // Incluye `flavor` como criterio único
       );
+
       if (existingIndex >= 0) {
+        // Si ya existe, incrementar la cantidad
         const updatedCart = [...prev];
         updatedCart[existingIndex].quantity += 1;
         return updatedCart;
       } else {
+        // Si no existe, agregar un nuevo producto
         return [
           ...prev,
-          { id: productId, weight, priceUnit, flavor, quantity: 1 },
+          { id, weight, priceUnit, flavor, quantity: 1 },
         ];
       }
     });
   }
 
-  function removeProduct(productId, weight) {
+  function removeProduct(id, weight, flavor) {
     setCartProducts((prev) =>
       prev
-        .map((p) =>
-          p.id === productId && p.weight === weight
-            ? { ...p, quantity: p.quantity - 1 }
-            : p
+        .map((item) =>
+          item.id === id && item.weight === weight && item.flavor === flavor
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
         )
-        .filter((p) => p.quantity > 0)
+        .filter((item) => item.quantity > 0)
     );
   }
 

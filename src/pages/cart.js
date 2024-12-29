@@ -70,13 +70,14 @@ export default function CartPage() {
       clearCart();
     }
   }, [clearCart]);  // Cambié el useEffect de `success` para que solo se ejecute cuando `clearCart` cambie
+    // Helper function: Añádela al inicio del archivo
 
-  function moreOfThisProduct(id, weight, priceUnit) {
-    addProduct(id, weight, priceUnit);  // Ahora pasamos correctamente weight y priceUnit
+  function moreOfThisProduct(id, weight, priceUnit, flavor) {
+    addProduct(id, weight, priceUnit, flavor); // Lógica simplificada
   }
-
-  function lessOfThisProduct(id, weight) {
-    removeProduct(id, weight);  // Asegurémonos de que removeProduct también maneje el peso correctamente
+  
+  function lessOfThisProduct(id, weight, priceUnit, flavor) {
+    removeProduct(id, weight, priceUnit, flavor); // Lógica simplificada
   }
 
   let total = 0;
@@ -102,8 +103,7 @@ export default function CartPage() {
     let message = `Hola, me gustaría realizar un pedido con los siguientes detalles:\n\n`;
   
     cartProducts.forEach((cartItem) => {
-      const product = products.find((p) => p._id === cartItem.id);
-  
+      const product = findProduct(products, cartItem.id, cartItem.weight, cartItem.flavor);
       if (product) {
         const subtotal = cartItem.quantity * cartItem.priceUnit;
         totalItems += cartItem.quantity;
@@ -123,7 +123,7 @@ export default function CartPage() {
   
     message += `\nCantidad total de productos: ${totalItems}\n`;
     message += `Total de la compra: ${totalGeneral.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n\n`;
-  
+
     // Datos de contacto
     message += `Datos de contacto:\n`;
     message += `Nombre: ${name}\n`;
@@ -132,7 +132,7 @@ export default function CartPage() {
     message += `Ciudad: ${city}\n`;
     message += `Código Postal: ${postalCode}\n`;
     message += `Departamento: ${departamento}\n`;
-  
+
     // URL de WhatsApp con el mensaje codificado
     const whatsappURL = `https://wa.me/573023639624?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, '_blank');
@@ -163,82 +163,87 @@ export default function CartPage() {
                 <div>Tu carrito de compras esta vacio 😮</div>
               )}
               {products?.length > 0 && (
-                <Table>
-                  <thead>
-                    <tr>
-                      <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                      <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                      <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                      {/*<th>Precio por Unidad</th>*/}
-                      <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                      <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                    </tr>
-                  </thead>
-                  {/* Mostrar productos en la tabla */}
-                  <tbody>
-                    {products.map((product) =>
-                      product.weightAndPrices.map((weightPrice) => {
+              <Table>
+                <thead>
+                  <tr>
+                    <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                    <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                    <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                    {/*<th>Precio por Unidad</th>*/}
+                    <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                    <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                  </tr>
+                </thead>
+                {/* Mostrar productos en la tabla */}
+                <tbody>
+                {products.map((product) =>
+                    product.weightAndPrices.map((weightPrice) =>
+                      product.flavors.map((flavor) => {
+                        // Encontrar el item en el carrito que coincide con el producto, peso y sabor
                         const cartItem = cartProducts.find(
-                          (item) => item.id === product._id && item.weight === weightPrice.weight
+                          (item) =>
+                            item.id === product._id &&
+                            item.weight === weightPrice.weight &&
+                            item.flavor === flavor // Comparar el sabor directamente
                         );
-                        const quantity = cartItem ? cartItem.quantity : 0;
 
-                        // Mostrar solo productos que tienen cantidad > 0
-                        if (quantity === 0) return null;
+                        // Mostrar solo si hay cantidad en el carrito
+                        if (!cartItem || cartItem.quantity <= 0) return null;
 
                         return (
-                          <tr key={`${product._id}-${weightPrice.weight}`}>
-                            <td className='text-center'>
-                              <tr className='flex justify-center items-center'>
+                          <tr key={`${product._id}-${weightPrice.weight}-${flavor}`}>
+                            <td className="text-center">
+                              <div className="flex justify-center items-center">
                                 <ProductImageBox>
                                   <img src={product.images[0]} alt={product.title} />
                                 </ProductImageBox>
-                              </tr>
-                              
+                              </div>
                               {product.title}
                             </td>
                             <td>{weightPrice.weight}</td>
-                            <td>{cartItem.flavor}</td>
-                            {/*<td>{weightPrice.priceUnit.toLocaleString("es-CO", { style: "currency", currency: "COP" })}</td>*/}
+                            <td>{flavor}</td>
                             <td>
-                              
-                              <button 
-                                className='
-                                  border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center
-                                  no-underline font-poppins font-medium text-sm bg-[#303030] text-white
-                                  border-black mx-[2px]' 
-                                onClick={() => lessOfThisProduct(product._id, weightPrice.weight)}>-</button>
-                              <QuantityLabel>{quantity}</QuantityLabel>
-                              <button 
-                                className='
-                                  border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center
-                                  no-underline font-poppins font-medium text-sm bg-[#303030] text-white
-                                  border-black mx-[2px]'
-                                onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit)}>+</button>
+                              <button
+                                className="border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
+                                onClick={() => lessOfThisProduct(product._id, weightPrice.weight, flavor)}
+                              >
+                                -
+                              </button>
+                              <QuantityLabel>{cartItem.quantity}</QuantityLabel>
+                              <button
+                                className="border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
+                                onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit, flavor)}
+                              >
+                                +
+                              </button>
                             </td>
                             <td>
-                              {(quantity * weightPrice.priceUnit).toLocaleString("es-CO", { style: "currency", currency: "COP" })}
+                              {(cartItem.quantity * weightPrice.priceUnit).toLocaleString("es-CO", {
+                                style: "currency",
+                                currency: "COP",
+                              })}
                             </td>
                           </tr>
-                          
                         );
                       })
-                    )}
+                    )
+                  )}
 
-                    {/* Fila Total */}
-                    
-                    <tr>
-                      <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
-                        Total de la compra:
-                      </td>
-                      <td className="font-bold">
-                        {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
-                      </td>
-                    </tr>
-                  </tbody>
-                </Table>
-              )}
-              <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" />
+
+                  {/* Fila Total */}
+                  <tr>
+                    <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
+                      Total de la compra:
+                    </td>
+                    <td className="font-bold">
+                      {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
+            )}
+
+            <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" />
             </div>
 
             {/* Box of Order Information */}

@@ -35,7 +35,7 @@ export default function ProductPage({ product }) {
     const [selectedWeight, setSelectedWeight] = useState(defaultWeight); 
     const [selectedPrice, setSelectedPrice] = useState(defaultPrice); 
     // Default al primer sabor
-    const [selectedFlavor, setSelectedFlavor] = useState(product.flavors[0] || ''); // Default al primer sabor
+    const [selectedFlavor, setSelectedFlavor] = useState(product.flavors[0] || 'Sin sabor'); // Default al primer sabor
     const handleFlavorChange = (e) => {
         setSelectedFlavor(e.target.value);
     };

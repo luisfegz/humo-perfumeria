@@ -5,15 +5,18 @@ import { Product } from '../../../models/Product.js';
 import DarkBox from '../../../components/global/DarkBox.js';
 import ProductImages from '../../../components/global/ProductImages.js';
 import CartIcon from "../../../components/icons/CartIcon";
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { CartContext } from '../../../components/global/CartContext.js';
+import { Select } from "../../../components/ui/select";
+import { Label } from "../../../components/ui/label";
+import { cn } from '../../../components/utils/cn';
 
-{/* Styled Componets */}
+// Styled Components
 const ColWrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   @media screen and (min-width: 768px) {
-    grid-template-columns: 0.8fr 1.2fr;
+    grid-template-columns: 1.5fr 1.5fr;
   }
   gap: 40px;
   margin-top: 20px;
@@ -24,75 +27,148 @@ const PriceRow = styled.div`
     align-items: center;
 `;
 
-export default function ProductPage({product,_id}) {
+export default function ProductPage({ product }) {
     const { addProduct } = useContext(CartContext);
+    // Evitar errores si no hay opciones de peso y precio
+    const defaultWeight = product.weightAndPrices?.[0]?.weight || "Sin peso";
+    const defaultPrice = product.weightAndPrices?.[0]?.priceUnit || 0;
+    const [selectedWeight, setSelectedWeight] = useState(defaultWeight); 
+    const [selectedPrice, setSelectedPrice] = useState(defaultPrice); 
+    // Default al primer sabor
+    const [selectedFlavor, setSelectedFlavor] = useState(product.flavors[0] || ''); // Default al primer sabor
+    const handleFlavorChange = (e) => {
+        setSelectedFlavor(e.target.value);
+    };
     // Formatear el precio
-    const formattedPrice = product.price.toLocaleString('es-CO');
+    const formattedPrice = selectedPrice.toLocaleString('es-CO');
+    const handleWeightChange = (event) => {
+        const weight = event.target.value;
+        setSelectedWeight(weight);
+        // Actualizar el precio basado en el peso seleccionado
+        const selectedOption = product.weightAndPrices.find(option => option.weight === weight);
+        if (selectedOption) {
+            setSelectedPrice(selectedOption.priceUnit);
+        } else {
+            setSelectedPrice(0); // Fallback en caso de error
+        }
+    };
+    const handleAddToCart = () => {
+        addToCart({
+          id: product.id,
+          name: product.name,
+          weight: selectedWeight,
+          flavor: selectedFlavor,
+          price: product.weightAndPrices?.find(option => option.weight === selectedWeight)?.price || product.price,
+        });
+    };
+
     return (
         <>
-            <main className="flex bg-[#0a0a0a] flex-col"></main>
-                <Navbar/>
-                
+            <Navbar />
+            <section className='font-sans h-screen bg-[#000000] text-white'>
+                <div className='h-[20px] bg-[#000000]' />
+                <div className='mx-6 md:mx-24'>
+                    <ColWrapper>
+                        <DarkBox>
+                            <ProductImages images={product.images} />
+                        </DarkBox>
+                        <div>
+                            <div className='text-xl font-bold mb-4'>{product.title}</div>
+                            
+                            <PriceRow>
+                                <div className='text-2xl font-semibold text-center mb-3 sm:text-2xl mt-3 text-neutral-200'>
+                                    {formattedPrice} COP
+                                </div>
+                            </PriceRow>
+                            <div className='border-s-black mb-5 '>
+                                {/* Selector para pesos */}
+                                <LabelInputContainer>
+                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un peso:</Label>
+                                    <Select
+                                        id="weight-select"
+                                        value={selectedWeight}
+                                        onChange={handleWeightChange}
+                                        className="mt-2 mb-3 p-2 rounded border bg-black border-gray-300"
+                                    >
+                                        {product.weightAndPrices?.map(option => (
+                                            <option key={option.weight} value={option.weight}>
+                                                {option.weight}
+                                            </option>
+                                        )) || <option>Sin opciones disponibles</option>}
+                                    </Select>
+                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un sabor:</Label>
+                                    {/* Selector de sabor */}
+                                    <Select
+                                        id="flavor-select"
+                                        value={selectedFlavor}
+                                        onChange={handleFlavorChange}
+                                        className="mt-3 p-2 rounded border bg-black border-gray-300"
+                                    >
+                                        {product.flavors?.map(flavor => (
+                                        <option key={flavor} value={flavor}>
+                                            {flavor}
+                                        </option>
+                                        )) || <option>Sin opciones disponibles</option>}
+                                    </Select>
+                                </LabelInputContainer>
+                                    
+                                    
+                                {/* Botón de agregar al carrito */}
+                                <button
+                                    onClick={() => {
+                                        const selectedOption = product.weightAndPrices.find(option => option.weight === selectedWeight);
+                                        if (selectedOption) {
+                                            // Pasamos el _id del producto, el peso, el sabor y el precio unitario
+                                            addProduct(product._id, selectedWeight, selectedOption.priceUnit, selectedFlavor);
+                                        }
+                                    }}
+                                    className="
+                                            mt-3 w-full inline-flex lg:h-14 md:h-15 sm:h-14 h-12 md:text-xl text-base animate-shimmer items-center justify-center z-40
+                                            rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
+                                            bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
+                                            focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
+                                        "
+                                >
+                                    + Agregar al Carrito
+                                    <CartIcon className="ml-[5px] h-[16px] md:h-4 lg:h-5" />
+                                </button>
 
-                {/* Container for Product Details */}
-                <section className='font-sans  h-screen bg-[#000000] text-white '>
-                    {/* Intencionally empty space */}
-                    <div className='h-[20px] bg-[#000000] '/>
-                    {/* Container for Col Wrapper */}
-                    <div className='mx-6 md:mx-24'>
-                        <ColWrapper>
-                            <DarkBox>
-                                <ProductImages images={product.images} />
-                            </DarkBox>
-                            <div>
-                            {/* Title of the product */}
-                            <div className='text-xl font-bold mb-4'>
-                                {product.title}
                             </div>
-                            <div className='text-md'>   
-                                {product.description}
-                                <PriceRow>
-                                    <div className='h-6'/>
-                                    <div className="text-2xl font-semibold text-center mb-3 sm:text-2xl mt-3 text-neutral-200">
-                                        {formattedPrice} COP
-                                    </div>
-                                    {/* Button of add to cart */}
-                                    <div>
-                                        <button 
-                                            onClick={() => addProduct(product._id)}
-                                            className="
-                                                mt-5 w-full inline-flex lg:h-14 md:h-15 sm:h-14 h-12  text-base md:text-xl animate-shimmer items-center justify-center z-40
-                                                rounded-lg border border-[#5d9a8c] bg-[linear-gradient(110deg,#000103,45%,#71a3c1,55%,#000103)] 
-                                                bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
-                                                focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
-                                            "
-                                        >
-                                            + Agregar al Carrito<CartIcon className="ml-[5px] h-[16px] md:h-4 lg:h-5" />
-                                        </button>  
-                                    </div>
-                                </PriceRow>
-                            </div>
+                            
                         </div>
-                        </ColWrapper>
-                    </div>
+                        <div className='text-xl font-bold mb-0'>Description {product.title}</div>
+                        <div className='text-md'>{product.description}</div>
+                    </ColWrapper>
                     
-                </section>
-                
-            <main/>
+                </div>
+            </section>
             {/* It is suppose to modify description text size to change h value above */}
             <div className='h-[1790px] bg-[#000000]'/>
         </>
-    )
+    );
 }
 
 export async function getServerSideProps(context) {
     await mongooseConnect();
     const { id } = context.query;
+
+    // Validar si existe el producto
     const product = await Product.findById(id);
+    if (!product) {
+        return { notFound: true };
+    }
+
     return {
         props: {
             product: JSON.parse(JSON.stringify(product)),
         }
-    }
-
+    };
 }
+
+const LabelInputContainer = ({ children, className }) => {
+  return (
+    <div className={cn("flex flex-col space-y-2 w-full", className)}>
+      {children}
+    </div>
+  );
+};

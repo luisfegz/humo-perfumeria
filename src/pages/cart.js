@@ -3,6 +3,7 @@ import Navbar from '../../components/global/Navbar'
 import WhatsAppIcon from '../../components/icons/WhatsAppIcon'
 import { Label } from "../../components/ui/label";
 import { Input } from "../../components/ui/input";
+import { Select } from "../../components/ui/select";
 import { cn } from '../../components/utils/cn'
 import { CartContext } from '../../components/global/CartContext';
 import CartIcon from '../../components/icons/CartIcon';
@@ -36,41 +37,58 @@ const ProductImageBox = styled.div`
 const QuantityLabel = styled.span`
   padding: 0 3px;
 `;
-
+  
 export default function CartPage() {
-  const { cartProducts, addProduct, removeProduct, clearCart } = useContext(CartContext);
-  const [ products, setProducts ] = useState([]);
+  const { cartProducts, removeProduct, addProduct, clearCart } = useContext(CartContext);
+  const [products, setProducts] = useState([]);
+
   useEffect(() => {
     if (cartProducts.length > 0) {
-      axios.post("/api/cart", { ids: cartProducts }).then((response) => {
-        setProducts(response.data);
-      });
+      // Evitar hacer peticiones si los productos ya están cargados
+      const alreadyFetched = products.length > 0;
+
+      if (!alreadyFetched) {
+        // Realizar solicitud solo si los productos no están ya cargados
+        axios.post("/api/cart", { ids: cartProducts })
+          .then((response) => {
+            setProducts(response.data);
+          })
+          .catch((error) => {
+            console.error("Error en la solicitud al backend:", error);
+          });
+      }
     } else {
       setProducts([]);
     }
-  }, [cartProducts]);
- 
+  }, [cartProducts]); // Dependemos solo de cartProducts para evitar la repetición de solicitudes
+
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
     if (window.location.href.includes("success")) {
-      setIsSuccess(true);
       clearCart();
     }
-  }, []);
+  }, [clearCart]);  // Cambié el useEffect de `success` para que solo se ejecute cuando `clearCart` cambie
 
-  function moreOfThisProduct(id) {
-    addProduct(id);
+  function moreOfThisProduct(id, weight, priceUnit) {
+    addProduct(id, weight, priceUnit);  // Ahora pasamos correctamente weight y priceUnit
   }
-  function lessOfThisProduct(id) {
-    removeProduct(id);
+
+  function lessOfThisProduct(id, weight) {
+    removeProduct(id, weight);  // Asegurémonos de que removeProduct también maneje el peso correctamente
   }
+
   let total = 0;
-  products.forEach((product) => {
-    const quantity = cartProducts.filter((id) => id === product._id).length;
-    total += quantity * product.price;
+  cartProducts.forEach((cartItem) => {
+    total += cartItem.quantity * cartItem.priceUnit;
   });
+  // Calcular el total general
+  let totalGeneral = cartProducts.reduce(
+    (sum, item) => sum + item.quantity * item.priceUnit,
+    0
+  );
+
 
   function goToWhatsapp() {
     const name = document.getElementById('name').value;
@@ -79,15 +97,34 @@ export default function CartPage() {
     const city = document.getElementById('city').value;
     const postalCode = document.getElementById('postalCode').value;
     const departamento = document.getElementById('departamento').value;
-
+  
+    let totalItems = 0; // Para contar el total de productos en el carrito
     let message = `Hola, me gustaría realizar un pedido con los siguientes detalles:\n\n`;
-    products.forEach(product => {
-      const quantity = cartProducts.filter(id => id === product._id).length;
-      message += `- ${product.title} (x${quantity}): ${(
-        quantity * product.price
-      ).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
+  
+    cartProducts.forEach((cartItem) => {
+      const product = products.find((p) => p._id === cartItem.id);
+  
+      if (product) {
+        const subtotal = cartItem.quantity * cartItem.priceUnit;
+        totalItems += cartItem.quantity;
+  
+        // Calcular la cantidad total de proteínas si el producto tiene esta propiedad
+        const proteinPerWeight = product.proteinPerWeight || 0; // g de proteína por unidad de peso (e.g., 1kg = 1000g)
+        const totalProtein = proteinPerWeight * parseFloat(cartItem.weight);
+  
+        message += `- ${product.title} 
+        (Peso: ${cartItem.weight}, Sabor: ${cartItem.flavor}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
+        
+        if (proteinPerWeight) {
+          message += `   Total de proteínas: ${totalProtein} g\n`;
+        }
+      }
     });
-    message += `\nTotal: ${total.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n\n`;
+  
+    message += `\nCantidad total de productos: ${totalItems}\n`;
+    message += `Total de la compra: ${totalGeneral.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n\n`;
+  
+    // Datos de contacto
     message += `Datos de contacto:\n`;
     message += `Nombre: ${name}\n`;
     message += `Email: ${email}\n`;
@@ -95,103 +132,105 @@ export default function CartPage() {
     message += `Ciudad: ${city}\n`;
     message += `Código Postal: ${postalCode}\n`;
     message += `Departamento: ${departamento}\n`;
-
+  
+    // URL de WhatsApp con el mensaje codificado
     const whatsappURL = `https://wa.me/573023639624?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, '_blank');
   }
+  
+
   return (
     <>
       <main className="flex bg-[#0a0a0a] items-center justify-center flex-col">
         <Navbar />
         <section className=" mt-0 inset-0">
           <div className='text-white mb-10 grid md:grid-cols-2 mt-4 md:mt-8 gap-[40px] md:gap-10 mx-2.5 md:mx-6'>
-            
             {/* Box Products */}
-
             <div className='bg-neutral-900 rounded-[8.6px] p-5'>
               <h2 className="font-bold text-xl flex text-neutral-200">
                 Carrito de compras
                 <CartIcon 
-                  className="
-                    mt-[6.6px] ml-2 h-[18px] sm:h-[18px] md:h-4 lg:h-5
-                  "
+                  className="mt-[6.6px] ml-2 h-[18px] sm:h-[18px] md:h-4 lg:h-5"
                 />
               </h2>
 
               <p className="text-sm max-w-sm mt-2 text-neutral-300">
-              ¡Mejora tu rendimiento! 💪 Completa tu compra con nuestros suplementos deportivos de alta calidad. ¡No te quedes sin ellos!
+                ¡Mejora tu rendimiento! 💪 Completa tu compra con nuestros suplementos deportivos de alta calidad. ¡No te quedes sin ellos!
               </p>
               <br />
               <br />
               {!cartProducts?.length && (
                 <div>Tu carrito de compras esta vacio 😮</div>
               )}
-              {products?.length > 0 && ( 
+              {products?.length > 0 && (
                 <Table>
                   <thead>
                     <tr>
                       <th>Producto</th>
+                      <th>Peso</th>
+                      <th>Sabor</th>
+                      {/*<th>Precio por Unidad</th>*/}
                       <th>Cantidad</th>
-                      <th>Precio</th>
+                      <th>Total</th>
                     </tr>
                   </thead>
+                  {/* Mostrar productos en la tabla */}
                   <tbody>
-                    {products.map(product => (
-                      <tr>
-                        <td className='py-[8px]'>
-                          
-                            <ProductImageBox>
-                                <img src={product.images[0]} alt={product.title} />
-                            </ProductImageBox>
-                            {product.title}
-                          
-                        </td>
-                        <td>
-                          <button 
-                            onClick={() => lessOfThisProduct(product._id)}
-                            className='
-                              border-0 px-[7.1px] py-1.5 rounded cursor-pointer inline-flex items-center
-                              no-underline font-poppins font-medium text-sm bg-[#303030] text-white
-                              border-black mx-[2px]
-                            '
-                          >
-                            -
-                          </button>
-                          <QuantityLabel>
-                            {
-                              cartProducts.filter
-                              ( 
-                                id => id === product._id 
-                              ).length
-                            }
-                          </QuantityLabel>
-                          <button
-                            onClick={() => moreOfThisProduct(product._id)} 
-                            className='
-                              border-0 px-[7.1px] py-1.5 rounded cursor-pointer inline-flex items-center
-                              no-underline font-poppins font-medium text-sm bg-[#303030] text-white
-                              border-black mx-[2px]
-                            '
-                          >
-                            +
-                          </button>
-                        </td>
-                        <td>
-                          {(
-                            cartProducts.filter(id => id === product._id).length * product.price
-                          ).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}
-                        </td>
-                      </tr>
-                    ))}
+                    {products.map((product) =>
+                      product.weightAndPrices.map((weightPrice) => {
+                        const cartItem = cartProducts.find(
+                          (item) => item.id === product._id && item.weight === weightPrice.weight
+                        );
+                        const quantity = cartItem ? cartItem.quantity : 0;
+
+                        // Mostrar solo productos que tienen cantidad > 0
+                        if (quantity === 0) return null;
+
+                        return (
+                          <tr key={`${product._id}-${weightPrice.weight}`}>
+                            <td className='text-center'>
+                              <tr className='flex justify-center items-center'>
+                                <ProductImageBox>
+                                  <img src={product.images[0]} alt={product.title} />
+                                </ProductImageBox>
+                              </tr>
+                              
+                              {product.title}
+                            </td>
+                            <td>{weightPrice.weight}</td>
+                            <td>{cartItem.flavor}</td>
+                            {/*<td>{weightPrice.priceUnit.toLocaleString("es-CO", { style: "currency", currency: "COP" })}</td>*/}
+                            <td>
+                              
+                              <button 
+                                className='
+                                  border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center
+                                  no-underline font-poppins font-medium text-sm bg-[#303030] text-white
+                                  border-black mx-[2px]' 
+                                onClick={() => lessOfThisProduct(product._id, weightPrice.weight)}>-</button>
+                              <QuantityLabel>{quantity}</QuantityLabel>
+                              <button 
+                                className='
+                                  border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center
+                                  no-underline font-poppins font-medium text-sm bg-[#303030] text-white
+                                  border-black mx-[2px]'
+                                onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit)}>+</button>
+                            </td>
+                            <td>
+                              {(quantity * weightPrice.priceUnit).toLocaleString("es-CO", { style: "currency", currency: "COP" })}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+
+                    {/* Fila Total */}
                     <tr>
-                      <td  className='py-6 text-left uppercase text-gray-300 font-semibold text-xs'>
-                        Total
+                      <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
+                        Total de la compra:
                       </td>
-                      <td>
-                        
-                      </td>
-                      <td>
-                        {total.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}
+                      <td className="font-bold">
+                        {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
                       </td>
                     </tr>
                   </tbody>
@@ -253,11 +292,50 @@ export default function CartPage() {
                     <Label htmlFor="streetAddress">Conjunto Residencial - Bloque - Casa</Label>
                     <Input id="streetAddress" placeholder="Naturezza, Bloque 2, Apto. 212 (Ejemplo)" type="text" />
                   </LabelInputContainer>
-
                   <LabelInputContainer className="mb-4">
-                    <Label htmlFor="departamento">Departamento</Label>
-                    <Input id="departamento" placeholder="VALLE (Ejemplo)" type="text" />
+                    <Label htmlFor="departamento" className="text-white">
+                      Departamento
+                    </Label>
+                    <Select 
+                      id="departamento"
+                    >
+                      <option value="" disabled selected className="text-gray-500 bg-black hover:bg-gray-800">Seleccione un departamento</option>
+                      <option value="Amazonas">Amazonas</option>
+                      <option value="Antioquia">Antioquia</option>
+                      <option value="Arauca">Arauca</option>
+                      <option value="Atlántico">Atlántico</option>
+                      <option value="Bolívar">Bolívar</option>
+                      <option value="Boyacá">Boyacá</option>
+                      <option value="Caldas">Caldas</option>
+                      <option value="Caquetá">Caquetá</option>
+                      <option value="Casanare">Casanare</option>
+                      <option value="Cauca">Cauca</option>
+                      <option value="Cesar">Cesar</option>
+                      <option value="Chocó">Chocó</option>
+                      <option value="Córdoba">Córdoba</option>
+                      <option value="Cundinamarca">Cundinamarca</option>
+                      <option value="Guainía">Guainía</option>
+                      <option value="Guaviare">Guaviare</option>
+                      <option value="Huila">Huila</option>
+                      <option value="La Guajira">La Guajira</option>
+                      <option value="Magdalena">Magdalena</option>
+                      <option value="Meta">Meta</option>
+                      <option value="Nariño">Nariño</option>
+                      <option value="Norte de Santander">Norte de Santander</option>
+                      <option value="Putumayo">Putumayo</option>
+                      <option value="Quindío">Quindío</option>
+                      <option value="Risaralda">Risaralda</option>
+                      <option value="San Andrés y Providencia">San Andrés y Providencia</option>
+                      <option value="Santander">Santander</option>
+                      <option value="Sucre">Sucre</option>
+                      <option value="Tolima">Tolima</option>
+                      <option value="Valle del Cauca">Valle del Cauca</option>
+                      <option value="Vaupés">Vaupés</option>
+                      <option value="Vichada">Vichada</option>
+                    </Select>
                   </LabelInputContainer>
+
+
 
                   <button
                     type='button'

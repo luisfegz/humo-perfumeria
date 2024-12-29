@@ -1,5 +1,3 @@
-"use client"
-
 import React, { useContext } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,27 +8,29 @@ import CartShop from '../icons/CarShop';
 import SearchIcon from '../icons/SearchIcon';
 import { CartContext } from './CartContext';
 
-
 const Navbar = () => {
   const { cartProducts } = useContext(CartContext);
+
+  // Calcular la cantidad total de productos en el carrito
+  const totalProductCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
+
   return (
     <nav className='sticky h-[76px] inset-x-0 top-0 z-30 w-full border-b border-zinc-700 bg-black transition-all'>
       <MaxWidthWrapper>
         <div className='flex h-[80px] items-center justify-between '>
           <Link href='/' className='flex items-center z-40 '>
             <Image
-                src="/favicon.png"
-                alt="Champion Store Logo"
-                width={68}
-                height={68}
-                className="shadow-sm"
+              src="/favicon.png"
+              alt="Champion Store Logo"
+              width={68}
+              height={68}
+              className="shadow-sm"
             />
             <span className='w-full font-semibold text-black-500'></span>
-            
           </Link>
           <div className='hidden items-center space-x-4 sm:flex'>
             <ul
-                className='
+              className='
                     flex
                     md:flex-row
                     items-center
@@ -39,61 +39,61 @@ const Navbar = () => {
                 '
             >
               <li>
-                    <Link
-                        href='/todo'
-                        className={buttonVariants({
-                            variant: 'ghost',
-                            size: 'sm',
-                        })}
-                    >
-                        Todo
-                    </Link>
-                </li>
-                <li>
-                    <Link
-                        href='/proteinas'
-                        className={buttonVariants({
-                            variant: 'ghost',
-                            size: 'sm',
-                        })}
-                    >
-                        Proteínas
-                    </Link>
-                </li>
-                <li>
-                    <Link
-                        href='/creatinas'
-                        className={buttonVariants({
-                            variant: 'ghost',
-                            size: 'sm',
-                        })}
-                    >
-                        Creatinas
-                    </Link>
-                </li>
-                <li>
-                    <Link
-                        href='/prentrenos'
-                        className={buttonVariants({
-                            variant: 'ghost',
-                            size: 'sm',
-                        })}
-                    >
-                        Boost
-                    </Link>
-                </li>
+                <Link
+                  href='/todo'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Todo
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href='/proteinas'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Proteínas
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href='/creatinas'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Creatinas
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href='/prentrenos'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Boost
+                </Link>
+              </li>
             </ul>
           </div>
           <aside
-              className='
+            className='
                   flex
                   items-center
                   gap-[8px]
               '
           >
-            {/* Offer button (Link) */} 
-            <Link 
-              href='/search' 
+            {/* Offer button (Link) */}
+            <Link
+              href='/search'
               className="
                 inline-flex h-12 text-xl animate-shimmer items-center justify-center z-40
                 rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
@@ -102,9 +102,9 @@ const Navbar = () => {
               "
             >
               <SearchIcon />
-            </Link>          
-            <Link 
-              href='/Categorias' 
+            </Link>
+            <Link
+              href='/Categorias'
               className="
                 inline-flex h-12 text-base md:text-xl animate-shimmer items-center justify-center z-40
                 rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
@@ -114,8 +114,8 @@ const Navbar = () => {
             >
               Categorias
             </Link>
-            <Link 
-              href='/cart' 
+            <Link
+              href='/cart'
               className="
                 inline-flex h-12 text-xl animate-shimmer items-center justify-center z-40
                 rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
@@ -123,13 +123,12 @@ const Navbar = () => {
                 focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
               "
             >
-              <CartShop />({cartProducts.length})
+              <CartShop />({totalProductCount})
             </Link>
             {/* End Offer button */}
-            
           </aside>
           <MobileNav />
-        </div>   
+        </div>
       </MaxWidthWrapper>
     </nav>
   );

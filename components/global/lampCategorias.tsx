@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import { SparklesCore } from './sparkles'
 import { cn } from '../../lib/utils'
 
-
 export function LampComponentCategorias() {
   return (
     <LampContainer>
@@ -16,10 +15,9 @@ export function LampComponentCategorias() {
           duration: 0.8,
           ease: 'easeInOut',
         }}
-        className="mt-[448px] md:mt-[420px] bg-gradient-to-br from-neutral-300 to-neutral-500 py-4 bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-7xl"
+        className="mt-[446px] md:mt-420px] bg-gradient-to-br from-neutral-300 to-neutral-500 py-4 bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-7xl"
       >
-        Categorias        
-        <br />
+        Categorias
       </motion.h1>
     </LampContainer>
   )

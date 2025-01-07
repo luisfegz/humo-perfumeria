@@ -10,56 +10,29 @@ import { BackgroundGradient } from '../../components/ui/background-gradient'
 import Center from '../../components/global/Center'
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
 
-const CategoryGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  @media screen and (min-width: 768px) {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 5px;
-  }
-`;
-const CategoryTitle = styled.h2`
-  color: #C0C0C0;
-  display: flex; 
-  margin-top: 40px;
-  margin-bottom: 0;
-  align-items: center;
-  gap: 20px;
-  h2{
-    margin-bottom: 10px;
-    margin-top: 10px;
-  }
-  a{
-    color: #808080;
-    margin-bottom: 10px;
-    margin-top: 10px;
-  }
-`;
-const CategoryWrapper = styled.div`
-  margin-bottom: 40px;
-`;
-
 export default function categoriasPage({mainCategories,categoriesProducts}) {
   return (
     <>
       <main className="flex bg-[#0a0a0a]  justify-center flex-col">
+
         <Navbar />
-        <section className="w-full mt-0 items-center justify-center top-0 text-white">
+
+        <section className="w-full mt-0 inset-0 justify-center top-0 text-white">
           <LampComponentCategorias />
         </section>
+
         <section className="lg:mt-[-410px] md:mt-[-450px] mt-[-480px] lg:px-[120px] z-10 text-white">
-          <div className="mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
+          <div className="mt-[32px] md:mt-[40px] lg:mt-[110px] mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
             {mainCategories.map(cat => (
-              <CategoryWrapper>
-                <CategoryTitle className='md:px-20 px-10 text-3xl py-5'>
+              <div className='mb-10'>
+                <div className='text-slate-400 flex md:px-10 px-5 md:text-5xl text-3xl py-5'>
                   {cat.name}
                   <div>
-                    <Link className='text-xl underline underline-offset-8 ' href={'/categorias/'+cat._id}>
+                    <Link className='ml-5 md:text-3xl text-xl underline underline-offset-8 ' href={'/categorias/'+cat._id}>
                       Ver todo
                     </Link>
                   </div>  
-                </CategoryTitle>
+                </div>
                 <ProductsGrid>
                   {categoriesProducts[cat._id].map(p => (
                     <ProductBox {...p} />
@@ -74,7 +47,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
                     </Center>
                   </Link>
                 </ProductsGrid>
-              </CategoryWrapper>
+              </div>
             ))}
           </div>
         </section>

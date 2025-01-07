@@ -48,11 +48,11 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
         <section className="w-full mt-0 items-center justify-center top-0 text-white">
           <LampComponentCategorias />
         </section>
-        <section className="lg:mt-[-410px] md:mt-[-450px] mt-[-480px] lg:px-[120px] md:px-20 px-10 z-10 text-white">
+        <section className="lg:mt-[-410px] md:mt-[-450px] mt-[-480px] lg:px-[120px] z-10 text-white">
           <div className="mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
             {mainCategories.map(cat => (
               <CategoryWrapper>
-                <CategoryTitle className='text-3xl py-5'>
+                <CategoryTitle className='md:px-20 px-10 text-3xl py-5'>
                   {cat.name}
                   <div>
                     <Link className='text-xl underline underline-offset-8 ' href={'/categorias/'+cat._id}>

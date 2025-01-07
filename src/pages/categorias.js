@@ -14,21 +14,18 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
   return (
     <>
       <main className="flex bg-[#0a0a0a]  justify-center flex-col">
-
         <Navbar />
-
         <section className="w-full mt-0 inset-0 justify-center top-0 text-white">
           <LampComponentCategorias />
         </section>
-
-        <section className="lg:mt-[-410px] md:mt-[-450px] mt-[-480px] lg:px-[120px] z-10 text-white">
-          <div className="mt-[32px] md:mt-[40px] lg:mt-[110px] mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
+        <section className="mt-[-420px] inset-0 justify-center top-0 z-10 text-white">
+          <div className=""> 
             {mainCategories.map(cat => (
               <div className='mb-10'>
                 <div className='text-slate-400 flex md:px-10 px-5 md:text-5xl text-3xl py-5'>
                   {cat.name}
                   <div>
-                    <Link className='ml-5 md:text-3xl text-xl underline underline-offset-8 ' href={'/categorias/'+cat._id}>
+                    <Link className='ml-5 md:text-3xl text-xl underline underline-offset-4 ' href={'/categorias/'+cat._id}>
                       Ver todo
                     </Link>
                   </div>  

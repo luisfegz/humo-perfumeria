@@ -8,6 +8,7 @@ import styled from 'styled-components'
 import Link from 'next/link'
 import { BackgroundGradient } from '../../components/ui/background-gradient'
 import Center from '../../components/global/Center'
+import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
 
 const CategoryGrid = styled.div`
   display: grid;
@@ -59,7 +60,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
                     </Link>
                   </div>  
                 </CategoryTitle>
-                <CategoryGrid>
+                <ProductsGrid>
                   {categoriesProducts[cat._id].map(p => (
                     <ProductBox {...p} />
                   ))}
@@ -72,7 +73,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
                       </BackgroundGradient>
                     </Center>
                   </Link>
-                </CategoryGrid>
+                </ProductsGrid>
               </CategoryWrapper>
             ))}
           </div>

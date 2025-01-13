@@ -5,6 +5,7 @@ import CartIcon from '../icons/CartIcon';
 import Link from 'next/link';
 import { CartContext } from './CartContext';
 import { Vortex } from '../ui/vortex';
+import CartShop from '../icons/CarShop';
 
 function Featured({featuredProduct}) {
   const {addProduct} = useContext(CartContext);
@@ -39,7 +40,7 @@ function Featured({featuredProduct}) {
                         transition duration-400 hover:-translate-y-1 text-base
                       "
                     >
-                      Leer +
+                      Comprar&#160;<CartShop />
                     </Link>
                   </div>
                   {/* <------------------------------------------------------------TEMPORALMENTE DESHABILITADO Button with functions of add to cart REMEMBER -----------------------------------------------------------------------------------------------> 

@@ -57,7 +57,7 @@ export default function ProductBox({_id, title, description, price, images}) {
                     transition duration-400 hover:-translate-y-1 text-base
                     "
                 >
-                    +Info 
+                    Comprar&nbsp;<CartShop className="ml-[1.2px] h-[16px] md:h-4 lg:h-5" />
                 </Link>  
               </div>
               

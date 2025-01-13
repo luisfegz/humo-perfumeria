@@ -9,7 +9,9 @@ import { useContext, useState } from 'react';
 import { CartContext } from '../../../components/global/CartContext.js';
 import { Select } from "../../../components/ui/select";
 import { Label } from "../../../components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "../../../components/ui/alert";
 import { cn } from '../../../components/utils/cn';
+import { Terminal } from "lucide-react"
 
 // Styled Components
 const ColWrapper = styled.div`
@@ -29,6 +31,8 @@ const PriceRow = styled.div`
 
 export default function ProductPage({ product }) {
     const { addProduct } = useContext(CartContext);
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertMessage, setAlertMessage] = useState("s");
     // Evitar errores si no hay opciones de peso y precio
     const defaultWeight = product.weightAndPrices?.[0]?.weight || "Sin peso";
     const defaultPrice = product.weightAndPrices?.[0]?.priceUnit || 0;
@@ -53,13 +57,22 @@ export default function ProductPage({ product }) {
         }
     };
     const handleAddToCart = () => {
-        addToCart({
-          id: product.id,
-          name: product.name,
-          weight: selectedWeight,
-          flavor: selectedFlavor,
-          price: product.weightAndPrices?.find(option => option.weight === selectedWeight)?.price || product.price,
-        });
+        // Encontrar la opción seleccionada según el peso
+        const selectedOption = product.weightAndPrices.find(option => option.weight === selectedWeight);
+    
+        if (selectedOption) {
+            // Mantener la lógica original de agregar al carrito
+            addProduct(product._id, selectedWeight, selectedOption.priceUnit, selectedFlavor);
+    
+            // Mostrar la alerta
+            setAlertMessage(`¡${product.title} ha sido añadido al carrito!`);
+            setAlertVisible(true);
+    
+            // Asegurarse de que la alerta desaparezca después de 10 segundos
+            setTimeout(() => {
+                setAlertVisible(false);
+            }, 10000);
+        }
     };
 
     return (
@@ -68,6 +81,19 @@ export default function ProductPage({ product }) {
             <section className='font-sans h-screen bg-[#000000] text-white'>
                 <div className='h-[20px] bg-[#000000]' />
                 <div className='mx-6 md:mx-24'>
+                    {/* Contenedor de la alerta */}
+                    {alertVisible && (
+                        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md">
+                            <Alert className="flex flex-col items-center gap-4 p-4 bg-[#1e1e1e] text-white rounded-lg shadow-lg border border-gray-700">
+                                <AlertTitle className="font-bold text-center w-full">¡Aviso!</AlertTitle>
+                                <AlertDescription className="text-center">
+                                    {alertMessage}
+                                </AlertDescription>
+                            </Alert>
+                        </div>
+                    
+                    )}
+
                     <ColWrapper>
                         <DarkBox>
                             <ProductImages images={product.images} />
@@ -115,13 +141,7 @@ export default function ProductPage({ product }) {
                                     
                                 {/* Botón de agregar al carrito */}
                                 <button
-                                    onClick={() => {
-                                        const selectedOption = product.weightAndPrices.find(option => option.weight === selectedWeight);
-                                        if (selectedOption) {
-                                            // Pasamos el _id del producto, el peso, el sabor y el precio unitario
-                                            addProduct(product._id, selectedWeight, selectedOption.priceUnit, selectedFlavor);
-                                        }
-                                    }}
+                                    onClick={handleAddToCart}
                                     className="
                                             mt-3 w-full inline-flex lg:h-14 md:h-15 sm:h-14 h-12 md:text-xl text-base animate-shimmer items-center justify-center z-40
                                             rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 

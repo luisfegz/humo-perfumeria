@@ -11,8 +11,6 @@ import { Select } from "../../../components/ui/select";
 import { Label } from "../../../components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "../../../components/ui/alert";
 import { cn } from '../../../components/utils/cn';
-import { Terminal } from "lucide-react"
-
 // Styled Components
 const ColWrapper = styled.div`
   display: grid;
@@ -71,7 +69,7 @@ export default function ProductPage({ product }) {
             // Asegurarse de que la alerta desaparezca después de 10 segundos
             setTimeout(() => {
                 setAlertVisible(false);
-            }, 10000);
+            }, 5000);
         }
     };
 
@@ -83,9 +81,9 @@ export default function ProductPage({ product }) {
                 <div className='mx-6 md:mx-24'>
                     {/* Contenedor de la alerta */}
                     {alertVisible && (
-                        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md">
-                            <Alert className="flex flex-col items-center gap-4 p-4 bg-[#1e1e1e] text-white rounded-lg shadow-lg border border-gray-700">
-                                <AlertTitle className="font-bold text-center w-full">¡Aviso!</AlertTitle>
+                        <div className="fixed top-[85px] left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md sm:left-auto sm:right-4 sm:translate-x-0 sm:top-[95px]">
+                            <Alert className="flex flex-col items-center gap-4 p-4 bg-[#000000] text-white rounded-lg shadow-lg border border-gray-500">
+                                <AlertTitle className="font-bold text-center text-2xl w-full">¡Genial!</AlertTitle>
                                 <AlertDescription className="text-center">
                                     {alertMessage}
                                 </AlertDescription>

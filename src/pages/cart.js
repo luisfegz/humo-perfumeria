@@ -10,6 +10,7 @@ import CartIcon from '../../components/icons/CartIcon';
 import axios from 'axios';
 import Table from '../../components/global/Table.js'
 import styled from "styled-components";
+import ClipLoader from "react-spinners/ClipLoader"; // Importar el spinner
 
 const ProductImageBox = styled.div`
   width: 70px;
@@ -41,26 +42,24 @@ const QuantityLabel = styled.span`
 export default function CartPage() {
   const { cartProducts, removeProduct, addProduct, clearCart } = useContext(CartContext);
   const [products, setProducts] = useState([]);
-
+  const [isLoading, setIsLoading] = useState(false); // Estado para el spinner
   useEffect(() => {
-    if (cartProducts.length > 0) {
-      // Evitar hacer peticiones si los productos ya están cargados
-      const alreadyFetched = products.length > 0;
-
-      if (!alreadyFetched) {
-        // Realizar solicitud solo si los productos no están ya cargados
-        axios.post("/api/cart", { ids: cartProducts })
-          .then((response) => {
-            setProducts(response.data);
-          })
-          .catch((error) => {
-            console.error("Error en la solicitud al backend:", error);
-          });
-      }
-    } else {
+    if (cartProducts.length > 0 && products.length === 0) {
+      setIsLoading(true);
+      axios
+        .post("/api/cart", { ids: cartProducts })
+        .then((response) => {
+          setProducts(response.data);
+          setIsLoading(false);
+        })
+        .catch((error) => {
+          console.error("Error en la solicitud al backend:", error);
+          setIsLoading(false);
+        });
+    } else if (cartProducts.length === 0) {
       setProducts([]);
     }
-  }, [cartProducts]); // Dependemos solo de cartProducts para evitar la repetición de solicitudes
+  }, [cartProducts, products.length]); // Dependemos solo de cartProducts para evitar la repetición de solicitudes
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -159,89 +158,97 @@ export default function CartPage() {
               </p>
               <br />
               <br />
-              {!cartProducts?.length && (
-                <div>Tu carrito de compras esta vacio 😮</div>
-              )}
-              {products?.length > 0 && (
-              <Table>
-                <thead>
-                  <tr>
-                    <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                    <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                    <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                    {/*<th>Precio por Unidad</th>*/}
-                    <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                    <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                  </tr>
-                </thead>
-                {/* Mostrar productos en la tabla */}
-                <tbody>
-                {products.map((product) =>
-                    product.weightAndPrices.map((weightPrice) =>
-                      product.flavors.map((flavor) => {
-                        // Encontrar el item en el carrito que coincide con el producto, peso y sabor
-                        const cartItem = cartProducts.find(
-                          (item) =>
-                            item.id === product._id &&
-                            item.weight === weightPrice.weight &&
-                            item.flavor === flavor // Comparar el sabor directamente
-                        );
 
-                        // Mostrar solo si hay cantidad en el carrito
-                        if (!cartItem || cartItem.quantity <= 0) return null;
+              {/* Mostrar el spinner mientras se cargan los datos */}
+              {isLoading ? (
+                <div className="flex justify-center items-center my-10">
+                  <ClipLoader color="#36d7b7" size={65} /> {/* Spinner */}
+                </div>
+              ) : (
+                <>
+                  {!cartProducts?.length && <div>Tu carrito de compras está vacío 😮</div>}
+                  {products?.length > 0 && (
+                    <Table>
+                      <thead>
+                        <tr>
+                          <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                          <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                          <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                          {/*<th>Precio por Unidad</th>*/}
+                          <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                          <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                        </tr>
+                      </thead>
+                      {/* Mostrar productos en la tabla */}
+                      <tbody>
+                      {products.map((product) =>
+                          product.weightAndPrices.map((weightPrice) =>
+                            product.flavors.map((flavor) => {
+                              // Encontrar el item en el carrito que coincide con el producto, peso y sabor
+                              const cartItem = cartProducts.find(
+                                (item) =>
+                                  item.id === product._id &&
+                                  item.weight === weightPrice.weight &&
+                                  item.flavor === flavor // Comparar el sabor directamente
+                              );
 
-                        return (
-                          <tr key={`${product._id}-${weightPrice.weight}-${flavor}`}>
-                            <td className="text-center">
-                              <div className="flex justify-center items-center">
-                                <ProductImageBox>
-                                  <img src={product.images[0]} alt={product.title} />
-                                </ProductImageBox>
-                              </div>
-                              {product.title}
-                            </td>
-                            <td>{weightPrice.weight}</td>
-                            <td>{flavor}</td>
-                            <td>
-                              <button
-                                className="border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
-                                onClick={() => lessOfThisProduct(product._id, weightPrice.weight, flavor)}
-                              >
-                                -
-                              </button>
-                              <QuantityLabel>{cartItem.quantity}</QuantityLabel>
-                              <button
-                                className="border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
-                                onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit, flavor)}
-                              >
-                                +
-                              </button>
-                            </td>
-                            <td>
-                              {(cartItem.quantity * weightPrice.priceUnit).toLocaleString("es-CO", {
-                                style: "currency",
-                                currency: "COP",
-                              })}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )
+                              // Mostrar solo si hay cantidad en el carrito
+                              if (!cartItem || cartItem.quantity <= 0) return null;
+
+                              return (
+                                <tr key={`${product._id}-${weightPrice.weight}-${flavor}`}>
+                                  <td className="text-center">
+                                    <div className="flex justify-center items-center">
+                                      <ProductImageBox>
+                                        <img src={product.images[0]} alt={product.title} />
+                                      </ProductImageBox>
+                                    </div>
+                                    {product.title}
+                                  </td>
+                                  <td>{weightPrice.weight}</td>
+                                  <td>{flavor}</td>
+                                  <td>
+                                    <button
+                                      className="border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
+                                      onClick={() => lessOfThisProduct(product._id, weightPrice.weight, flavor)}
+                                    >
+                                      -
+                                    </button>
+                                    <QuantityLabel>{cartItem.quantity}</QuantityLabel>
+                                    <button
+                                      className="border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
+                                      onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit, flavor)}
+                                    >
+                                      +
+                                    </button>
+                                  </td>
+                                  <td>
+                                    {(cartItem.quantity * weightPrice.priceUnit).toLocaleString("es-CO", {
+                                      style: "currency",
+                                      currency: "COP",
+                                    })}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )
+                        )}
+
+
+                        {/* Fila Total */}
+                        <tr>
+                          <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
+                            Total de la compra:
+                          </td>
+                          <td className="font-bold">
+                            {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </Table>
                   )}
-
-
-                  {/* Fila Total */}
-                  <tr>
-                    <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
-                      Total de la compra:
-                    </td>
-                    <td className="font-bold">
-                      {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
-                    </td>
-                  </tr>
-                </tbody>
-              </Table>
-            )}
+                </>
+              )}
 
             <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" />
             </div>

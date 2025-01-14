@@ -34,7 +34,7 @@ function Featured({featuredProduct}) {
                       href={'/products/'+featuredProduct._id}
                       className="
                         mt-5 w-full inline-flex lg:h-12 md:h-10 sm:h-12 h-10 md:text-xl items-center justify-center z-40
-                        font-thin md:font-medium focus:outline-none 
+                        font-medium focus:outline-none 
                         shadow-[0_0_0_3px_#000000_inset] sm:px-14 px-10 py-4 bg-transparent border
                         border-white text-white  rounded-lg transform 
                         transition duration-400 hover:-translate-y-1 text-base

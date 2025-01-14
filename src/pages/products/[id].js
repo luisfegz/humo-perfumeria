@@ -69,7 +69,7 @@ export default function ProductPage({ product }) {
             // Asegurarse de que la alerta desaparezca después de 10 segundos
             setTimeout(() => {
                 setAlertVisible(false);
-            }, 5000);
+            }, 3500);
         }
     };
 

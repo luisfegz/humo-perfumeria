@@ -16,7 +16,7 @@ const ColWrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   @media screen and (min-width: 768px) {
-    grid-template-columns: 1.5fr 1.5fr;
+    grid-template-columns: 0.85fr 1.5fr;
   }
   gap: 40px;
   margin-top: 20px;
@@ -154,7 +154,7 @@ export default function ProductPage({ product }) {
                             </div>
                             
                         </div>
-                        <div className='text-xl font-bold mb-0'>Description {product.title}</div>
+                        <div className='text-xl font-bold mb-0'>Descripción {product.title}</div>
                         <div className='text-md'>{product.description}</div>
                     </ColWrapper>
                     

@@ -112,7 +112,7 @@ export default function ProductPage({ product }) {
                                         id="weight-select"
                                         value={selectedWeight}
                                         onChange={handleWeightChange}
-                                        className="mt-2 mb-3 p-2 rounded border bg-black border-gray-300"
+                                        className=""
                                     >
                                         {product.weightAndPrices?.map(option => (
                                             <option key={option.weight} value={option.weight}>
@@ -120,13 +120,14 @@ export default function ProductPage({ product }) {
                                             </option>
                                         )) || <option>Sin opciones disponibles</option>}
                                     </Select>
+                                    <br />
                                     <Label htmlFor="weight-select" className="block mb-2">Selecciona un sabor:</Label>
                                     {/* Selector de sabor */}
                                     <Select
                                         id="flavor-select"
                                         value={selectedFlavor}
                                         onChange={handleFlavorChange}
-                                        className="mt-3 p-2 rounded border bg-black border-gray-300"
+                                        className=""
                                     >
                                         {product.flavors?.map(flavor => (
                                         <option key={flavor} value={flavor}>

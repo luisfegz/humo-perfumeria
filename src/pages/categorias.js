@@ -1,6 +1,6 @@
 import React from 'react'
 import Navbar from '../../components/global/Navbar'
-import { LampComponentCategorias } from '../../components/global/lampCategorias'
+import { LineShadowText } from '../../components/global/LineShadowText'
 import { Category } from "../../models/Category.js"
 import { Product } from '../../models/Product'
 import ProductBox from '../../components/global/NewProducts/ProductBox'
@@ -15,17 +15,22 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
     <>
       <main className="flex bg-[#0a0a0a]  justify-center flex-col">
         <Navbar />
-        <section className="w-full mt-0 inset-0 justify-center top-0 text-white">
-          <LampComponentCategorias />
+        <section className="w-full mt-[100px] inset-0 flex flex-col items-center justify-center text-white text-center">
+          <h1 className="text-balance text-5xl font-semibold leading-none tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
+            <LineShadowText className="" shadowColor="white">
+              Categorias
+            </LineShadowText>
+          </h1>
         </section>
-        <section className="mt-[-420px] inset-0 justify-center top-0 z-10 text-white">
-          <div className=""> 
+
+        <section className="lg:mx-[120px] md:mx-[50px] mx-0 text-white">
+          <div className="mt-[32px] md:mt-[40px] lg:mt-[110px] mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
             {mainCategories.map(cat => (
               <div className='mb-10'>
                 <div className='text-slate-400 flex md:px-10 px-5 md:text-5xl text-3xl py-5'>
                   {cat.name}
                   <div>
-                    <Link className='ml-5 md:text-3xl text-xl underline underline-offset-4 ' href={'/categorias/'+cat._id}>
+                    <Link className='ml-5 md:text-3xl text-xl underline underline-offset-4 ' href={'/categories/'+cat._id}>
                       Ver todo
                     </Link>
                   </div>  
@@ -34,7 +39,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
                   {categoriesProducts[cat._id].map(p => (
                     <ProductBox {...p} />
                   ))}
-                  <Link href={'/categorias/'+cat._id}>
+                  <Link href={'/categories/'+cat._id}>
                     <Center>
                       <BackgroundGradient className="rounded-[22px] max-w-sm p-4 sm:p-10 bg-zinc-900">
                         <div className="grid place-items-center lg:text-5xl md:text-3xl text-2xl lg:mb-4 lg:h-[445px] md:mb-6 md:h-[395px] sm:h-[395px] h-[280px]">

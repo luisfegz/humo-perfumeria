@@ -184,7 +184,7 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
         <section className="w-full mt-0 inset-0 h-screen">
           <LampComponent/>
         </section>*/} 
-      {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) -------------------------------->  */}
+      {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> 
         <section className="w-full mt-0 inset-0">
           <div className="w-full h-full py-20">
             <h2 className="max-w-7xl pl-4 mx-auto text-center text-xl md:text-5xl font-bold text-neutral-200 font-sans">
@@ -192,7 +192,7 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
             </h2>
             <Carousel items={cards} />
           </div>
-        </section>
+        </section> */}
       
     </main>
   );
@@ -200,7 +200,7 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
 
 
 export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
-  const featuredProductId = '6786fba69fb1381bc1afbd3b';
+  const featuredProductId = '6699a7bbcf0844c86a8dfe88';
   await mongooseConnect();
   const featuredProduct = await Product.findById(featuredProductId);
   {/* Limits of elements of NewProducts section is located here -----------> * */}

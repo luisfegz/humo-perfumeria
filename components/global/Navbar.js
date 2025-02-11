@@ -38,7 +38,7 @@ const Navbar = () => {
                     list-none
                 '
             >
-              <li>
+              {/*<li>
                 <Link
                   href='/todo'
                   className={buttonVariants({
@@ -81,7 +81,7 @@ const Navbar = () => {
                 >
                   Boost
                 </Link>
-              </li>
+              </li>*/}
             </ul>
           </div>
           <aside

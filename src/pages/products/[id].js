@@ -135,6 +135,7 @@ export default function ProductPage({ product }) {
                                         </option>
                                         )) || <option>Sin opciones disponibles</option>}
                                     </Select>
+                                    <br />
                                 </LabelInputContainer>
                                     
                                     

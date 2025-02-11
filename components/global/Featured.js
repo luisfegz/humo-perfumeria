@@ -63,7 +63,7 @@ function Featured({featuredProduct}) {
               </div>
             </div>
             <div>
-              <img className='max-w-[100%]' src="https://luisfelipegaitan-next-ecommerce.s3.amazonaws.com/1736899464511.PNG" alt="Image" />
+              <img className='max-w-[100%]' src="https://luisfelipegaitan-next-ecommerce.s3.amazonaws.com/1721345540926.png" alt="Image" />
             </div>
           </Wrapper>
         </Center>

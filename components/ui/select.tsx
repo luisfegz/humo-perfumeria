@@ -39,7 +39,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       >
         <select
           className={cn(
-            `flex h-[45px] w-full border-double border-teal-950 bg-zinc-800 text-white shadow-input rounded-md px-3 py-2 text-sm 
+            `flex md:h-[45px] h-[31px] w-full border-double border-teal-950 bg-zinc-800 text-white shadow-input rounded-md px-3 py-2 text-sm 
             placeholder-text-neutral-600 focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-neutral-600
             disabled:cursor-not-allowed disabled:opacity-50 shadow-[0px_0px_1px_1px_var(--neutral-700)]
             group-hover/input:shadow-none transition duration-400`,

@@ -69,6 +69,10 @@ const config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
+        "line-shadow": {
+          "0%": { "background-position": "0 0" },
+          "100%": { "background-position": "100% -100%" },
+        },
         shimmer: {
           from: {
             backgroundPosition: "0 0",
@@ -135,6 +139,7 @@ const config = {
         },
       },
       animation: {
+        "line-shadow": "line-shadow 15s linear infinite",
         shimmer: "shimmer 2s linear infinite",
         scroll:
           'scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite',

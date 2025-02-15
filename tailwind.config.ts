@@ -73,6 +73,10 @@ const config = {
           "0%": { "background-position": "0 0" },
           "100%": { "background-position": "100% -100%" },
         },
+        grid: {
+          "0%": { transform: "translateY(-50%)" },
+          "100%": { transform: "translateY(0)" },
+        },
         shimmer: {
           from: {
             backgroundPosition: "0 0",
@@ -139,6 +143,7 @@ const config = {
         },
       },
       animation: {
+        grid: "grid 15s linear infinite",
         "line-shadow": "line-shadow 15s linear infinite",
         shimmer: "shimmer 2s linear infinite",
         scroll:

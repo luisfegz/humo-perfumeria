@@ -9,22 +9,24 @@ import Link from 'next/link'
 import { BackgroundGradient } from '../../components/ui/background-gradient'
 import Center from '../../components/global/Center'
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
+import { RetroGrid } from '../../components/ui/retro-grid'
 
 export default function categoriasPage({mainCategories,categoriesProducts}) {
   return (
     <>
-      <main className="flex bg-[#0a0a0a]  justify-center flex-col">
+      <main className="flex bg-[#0a0a0a] justify-center flex-col">
         <Navbar />
-        <section className="w-full mt-[100px] inset-0 flex flex-col items-center justify-center text-white text-center">
-          <h1 className="text-balance text-5xl font-semibold leading-none tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
-            <LineShadowText className="" shadowColor="white">
+        <section className="w-full mt-[0px] inset-0 flex flex-col items-center justify-center text-white text-center">
+          <div className="relative flex h-[450px] w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-[#0a0a0a] ">
+            <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-[#00ccb1] via-[#7b61ff] to-[#4685d6] bg-clip-text text-center text-[60px] md:text-[80px] font-bold leading-none tracking-tighter text-transparent">
               Categorias
-            </LineShadowText>
-          </h1>
+            </span>
+            <RetroGrid />
+          </div>
         </section>
 
         <section className="lg:mx-[120px] md:mx-[50px] mx-0 text-white">
-          <div className="mt-[32px] md:mt-[40px] lg:mt-[110px] mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
+          <div className="mt-[10px] md:mt-[20px] lg:mt-[30px] mb-[32px] md:mb-[40px] lg:mb-[110px]"> 
             {mainCategories.map(cat => (
               <div className='mb-10'>
                 <div className='text-slate-400 flex md:px-10 px-5 md:text-5xl text-3xl py-5'>

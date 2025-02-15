@@ -95,10 +95,8 @@ const Navbar = () => {
             <Link
               href='/search'
               className="
-                inline-flex h-12 text-xl animate-shimmer items-center justify-center z-40
-                rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
-                bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
-                focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
+                inline-flex h-12 text-xl items-center justify-center z-40 
+                 px-3.5 font-normal md:font-medium text-slate-100 
               "
             >
               <SearchIcon />
@@ -106,10 +104,8 @@ const Navbar = () => {
             <Link
               href='/categorias'
               className="
-                inline-flex h-12 text-base md:text-xl animate-shimmer items-center justify-center z-40
-                rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
-                bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
-                focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
+                inline-flex h-12 text-base md:text-xl items-center justify-center z-40 
+                 px-3.5 font-normal md:font-medium text-slate-100 
               "
             >
               Categorias
@@ -117,10 +113,8 @@ const Navbar = () => {
             <Link
               href='/cart'
               className="
-                inline-flex h-12 text-xl animate-shimmer items-center justify-center z-40
-                rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
-                bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
-                focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
+                inline-flex h-12 text-xl items-center justify-center z-40 
+                 px-3.5 font-normal md:font-medium text-slate-100 
               "
             >
               <CartShop />({totalProductCount})

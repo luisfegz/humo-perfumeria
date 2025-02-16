@@ -4,7 +4,6 @@ import { LineShadowText } from '../../components/global/LineShadowText'
 import { Category } from "../../models/Category.js"
 import { Product } from '../../models/Product'
 import ProductBox from '../../components/global/NewProducts/ProductBox'
-import styled from 'styled-components'
 import Link from 'next/link'
 import { BackgroundGradient } from '../../components/ui/background-gradient'
 import Center from '../../components/global/Center'
@@ -16,9 +15,9 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
     <>
       <main className="flex bg-[#0a0a0a] justify-center flex-col">
         <Navbar />
-        <section className="w-full mt-[0px] inset-0 flex flex-col items-center justify-center text-white text-center">
+        <section className="w-full mt-[-65px] md:mt-[-75px] inset-0 flex flex-col items-center justify-center text-white text-center">
           <div className="relative flex h-[450px] w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-[#0a0a0a] ">
-            <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-[#00ccb1] via-[#7b61ff] to-[#4685d6] bg-clip-text text-center text-[60px] md:text-[80px] font-bold leading-none tracking-tighter text-transparent">
+            <span className="pointer-events-none z-10 whitespace-pre-wrap bg-gradient-to-b from-[#00ccb1] via-[#7b61ff] to-[#1ca0fb] bg-clip-text text-center text-6xl md:text-7xl font-bold leading-none tracking-tighter text-transparent">
               Categorias
             </span>
             <RetroGrid />

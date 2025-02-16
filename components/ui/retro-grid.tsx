@@ -52,7 +52,7 @@ export function RetroGrid({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute size-full overflow-hidden [perspective:200px]",
+        "pointer-events-none absolute size-full overflow-hidden [perspective:300px]",
         `opacity-[var(--opacity)]`,
         className,
       )}

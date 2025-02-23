@@ -9,6 +9,7 @@ import { Label } from "../../../components/ui/label";
 import styled from "styled-components";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import FadeLoader from "react-spinners/FadeLoader"; 
 
 const CategoryHeader = styled.div`
     display: flex;
@@ -17,30 +18,48 @@ const CategoryHeader = styled.div`
     h1{
         font-size: 1.5rem;
     }
+    @media screen and (max-width: 768px) {
+        display: block;
+    }
 `;
 
 const FilterWrapper = styled.div`
     display: flex;
     gap: 15px;
+    @media screen and (max-width: 768px) {
+        display: block;
+        margin-left: 15px;
+        margin-right: 15px;
+    }
 `;
 
 const Filter = styled.div`
     display: flex;
-    background-color: #191b1a;
+    background-color: #18181a;
     padding: 5px 10px;
     border-radius: 5px;
     align-items: center;
     gap: 5px;
+    @media screen and (max-width: 768px) {
+        display: block;
+        margin-bottom: 25px;
+        
+    }
 `;
 
 
 export default function CategoriesPage({
     category,subCategories,products:originalProducts
 }) {
+    const defaultSorting = '_id-desc';
+    const defaultFilterValues = category.properties.map(p => ({name:p.name,value:'Todos'}));
     const [products,setProducts] = useState(originalProducts);
-    const [filtersValues,setFilterValues] = useState(
-        category.properties.map(p => ({name:p.name,value:'Todos'}))
-    );
+    const [filtersValues,setFilterValues] = useState(defaultFilterValues);
+    const [sort,setSort] = useState(defaultSorting);
+    const [loadingProducts,setLoadingProducts] = useState(false);
+    const [filtersChanged,setFiltersChanged] = useState(false);
+
+
     function handleFilterChange(filterName, filterValue) {
         setFilterValues(prev => {
             return prev.map(p => ({
@@ -48,11 +67,17 @@ export default function CategoriesPage({
                 value: p.name === filterName ? filterValue : p.value,
             }));
         });
+        setFiltersChanged(true);
     }
     useEffect(() => {
+        if (!filtersChanged) {
+            return;
+        }
+        setLoadingProducts(true);
         const catIds = [category._id, ...(subCategories?.map(c => c._id) || [])];
         const params = new URLSearchParams;
-        params.set('categories',catIds.join(','))
+        params.set('categories',catIds.join(','));
+        params.set('sort', sort);
         filtersValues.forEach(f => {
             if (f.value !== 'Todos' )
             params.set(f.name, f.value);
@@ -60,8 +85,9 @@ export default function CategoriesPage({
         const url = `/api/products?` + params.toString();
         axios.get(url).then(res => {
             setProducts(res.data);
+            setLoadingProducts(false);
         })
-    }, [filtersValues]);
+    }, [filtersValues, sort, filtersChanged]);
     return (
         <>   
             <main className="flex bg-[#0a0a0a]  justify-center flex-col">
@@ -89,17 +115,54 @@ export default function CategoriesPage({
                                     </LabelInputContainer>
                                 </div>
                             ))}
+                            <div className="md:px-10 px-2">
+                                <LabelInputContainer>
+                                    <Filter>
+                                        <Label>Ordenar:</Label>
+                                        <Select
+                                            value={sort}
+                                            onChange={ev => {
+                                                setSort(ev.target.value);
+                                                setFiltersChanged(true);
+                                        }}>
+                                            <option value="price-asc">primero por el precio más bajo</option>
+                                            <option value="price-desc">primero por el precio más alto</option>
+                                            <option value="_id-desc">los más nuevo primero</option>
+                                            <option value="_id-asc">los más antiguos primero</option>
+                                        </Select>
+                                    </Filter>
+                                </LabelInputContainer>
+                            </div>
                         </FilterWrapper>
                     </CategoryHeader>
                     <br />
-                    <div>
-                    <ProductsGrid>
-                        {products.map(p => (
-                            <ProductBox {...p} />
-                        ))}
-                    </ProductsGrid>
-                    </div>
-                   
+                    {loadingProducts && (
+                        <div className="flex justify-center items-center my-10 w-full">
+                            <FadeLoader
+                                color="#36d7b7" 
+                                speedMultiplier={1.8} 
+                                height={16.5}
+                                radius={8}
+                                margin={7}
+                            />
+                        </div>
+                    )}
+                    {!loadingProducts && (
+                        <div>
+                            {products.length > 0 && (
+                                <ProductsGrid>
+                                    {products.map(p => (
+                                        <ProductBox {...p} />
+                                    ))}
+                                </ProductsGrid>
+                            )}
+                            {products.length === 0 && (
+                                <div className="flex justify-center items-center my-10 w-full">
+                                    ¡Lo sentimos, no se encontraron productos!
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </section>
                 <section className="w-full mt-1 inset-0 h-[1000px]"/>
             </main> 

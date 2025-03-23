@@ -6,6 +6,7 @@ import { Product } from '../../models/Product'
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
 import Center from '../../components/global/Center.js'
 import ProductBox from "../../components/global/NewProducts/ProductBox.js"
+import Footer from '../../components/global/Footer.jsx'
 
 
 export default function ProductsPage({products}) {
@@ -27,6 +28,8 @@ export default function ProductsPage({products}) {
             </ProductsGrid>
           </div>
         </section>
+        <section className="w-full mt-1 inset-0 h-[150px] md:h-[380px] lg:h-[650px]"/>
+        <Footer />
       </main>
     </>
   )

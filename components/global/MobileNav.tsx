@@ -47,10 +47,10 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/proteinas')
+                      closeOnCurrent('/categories/67aaade4aee07ae0fb2f3b94')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/proteinas'>
+                    href='/categories/67aaade4aee07ae0fb2f3b94'>
                     Proteínas
                   </Link>
                 </li>
@@ -58,10 +58,10 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/creatinas')
+                      closeOnCurrent('/categories/66999dc1a73ac48ade00b6d5')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/creatinas'>
+                    href='/categories/66999dc1a73ac48ade00b6d5'>
                     Creatinas
                   </Link>
                 </li>
@@ -69,10 +69,10 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/prentrenos')
+                      closeOnCurrent('/categories/6699a08537341e64c70a8ec0')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/prentrenos'>
+                    href='/categories/6699a08537341e64c70a8ec0'>
                     Boost
                   </Link>
                 </li>

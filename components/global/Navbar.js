@@ -38,7 +38,7 @@ const Navbar = () => {
                     list-none
                 '
             >
-              {/*<li>
+              <li>
                 <Link
                   href='/todo'
                   className={buttonVariants({
@@ -51,7 +51,7 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/proteinas'
+                  href='/categories/67aaade4aee07ae0fb2f3b94'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
@@ -62,7 +62,7 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/creatinas'
+                  href='/categories/66999dc1a73ac48ade00b6d5'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
@@ -73,15 +73,15 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/prentrenos'
+                  href='/categories/6699a08537341e64c70a8ec0'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
                   })}
                 >
-                  Boost
+                  Prentrenos
                 </Link>
-              </li>*/}
+              </li>
             </ul>
           </div>
           <aside

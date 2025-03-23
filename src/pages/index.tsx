@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/button";
 import { LampComponent } from "../../components/global/lamp";
 import { ContainerScroll } from "../../components/global/container-scroll-animation";
 import Navbar from "../../components/global/Navbar";
+import Footer from "../../components/global/Footer.jsx";
 import Featured from "../../components/global/Featured";
 import { mongooseConnect } from "../../lib/mongoose";
 import { Product } from "../../models/Product";
@@ -193,7 +194,9 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
             <Carousel items={cards} />
           </div>
         </section> */}
-      
+      <section className="bg-black">
+        <Footer></Footer>
+      </section>
     </main>
   );
 }

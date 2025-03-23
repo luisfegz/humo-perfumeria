@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
 import axios from 'axios';
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid';
 import ProductBox from '../../components/global/NewProducts/ProductBox';
-
+import Footer from "../../components/global/Footer.jsx";
 
 export default function SearchPage(){
   const [phrase,setPhrase] = useState('');
@@ -59,7 +59,8 @@ export default function SearchPage(){
           </div>
         </section>
         
-        <section className="w-full mt-1 inset-0 h-[1000px]"/>
+        <section className="w-full mt-1 inset-0 h-[480px] md:h-[580px] lg:h-[950px]"/>
+        <Footer />
       </main>
     </>
   )

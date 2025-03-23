@@ -9,6 +9,7 @@ import { BackgroundGradient } from '../../components/ui/background-gradient'
 import Center from '../../components/global/Center'
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
 import { RetroGrid } from '../../components/ui/retro-grid'
+import Footer from '../../components/global/Footer'
 
 export default function categoriasPage({mainCategories,categoriesProducts}) {
   return (
@@ -54,9 +55,10 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
             ))}
           </div>
         </section>
-        {/* It is suppose to modify description text size to change h value above */}
-        <div className='h-[250px] bg-[#0a0a0a] '/>
       </main>
+      <section className="flex bg-[#0a0a0a] justify-center w-full inset-0 h-[180px] md:h-[580px] lg:h-[950px]">
+        <Footer />
+      </section>
     </>
   )
 }

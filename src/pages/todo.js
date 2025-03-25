@@ -29,7 +29,7 @@ export default function ProductsPage({products}) {
           </div>
         </section>
         <section className="w-full mt-1 inset-0 h-[150px] md:h-[380px] lg:h-[650px]"/>
-        {/* <Footer /> */}
+        <Footer />
       </main>
     </>
   )

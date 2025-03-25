@@ -127,10 +127,8 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
             </div>
           </section> 
         */}
-      <section className="w-full mt-0 inset-0">
-        <Footer />
-      </section>
     </section>
+    <Footer />
   </main>
   );
 }

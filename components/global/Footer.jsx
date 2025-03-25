@@ -1,5 +1,4 @@
 import React from "react";
-import ItemsContainer from "./ItemsContainer";
 
 const Footer = () => {
     return (
@@ -23,17 +22,9 @@ const Footer = () => {
                     </button>
                 </div>
             </div>
-            {/* <ItemsContainer /> */}
         </footer>
     );
 }
 
 export default Footer;
 
-const LabelInputContainer = ({ children, className }) => {
-  return (
-    <div className={cn("flex flex-col space-y-2 lg:w-[380px] lg:py-[40px] md:w-[320px] md:py-[36px] sm:w-[280px] sm:py-[28px] ", className)}>
-      {children}
-    </div>
-  );
-};

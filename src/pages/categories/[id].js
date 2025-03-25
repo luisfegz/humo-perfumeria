@@ -164,7 +164,7 @@ export default function CategoriesPage({
                         </div>
                     )}
                 </section>
-                <section className="w-full mt-1 inset-0 h-[1000px]"/>
+                <section className="w-full mt-1 inset-0 h-[10px]"/>
             </main> 
         </>
     );

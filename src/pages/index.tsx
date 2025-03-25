@@ -106,98 +106,32 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
   
   
   return (
-    <main className="flex bg-[#000000] items-center justify-center flex-col">
-      <Navbar />
-      {/* <------------------------------ First Section: Container Scroll --------------------------------> */} 
-        {/*<section 
-            className="
-              !overflow-visible w-full
-              relative flex flex-col antialiased 
-              inset-0 h-full items-center px-5 py-0 
-            "
-        >
-          <div
-            className="
-              flex flex-col mt-[50px] md:mt-[-50px]
-            "
-          >
-            <ContainerScroll
-              titleComponent={
-                <div className="flex items-center flex-col">
-                  <Button
-                    size={'lg'}
-                    className="
-                      gap-4 hover:shadow-xl hover:shadow-neutral-500 duration-500
-                      bg-[#1F1F1F] hover:bg-white transition-all items-center
-                      p-8 mb-8 text-2xl w-full sm:w-fit border-t-2 rounded-full 
-                      border-[#4D4D4D]  justify-center flex group 
-                    "
-                  >
-                    <span 
-                      className="
-                        text-transparent bg-gradient-to-r from-neutral-500 
-                        to-neutral-600 font-sans group-hover:bg-gradient-to-r 
-                        group-hover:from-black goup-hover:to-black bg-clip-text 
-                      "
-                    >
-                      Petcol
-                    </span>
-                  </Button>
-                  <h1 
-                    className="
-                      from-white to-neutral-600 font-sans font-bold text-6xl 
-                      md:text-8xl bg-clip-text text-transparent bg-gradient-to-b 
-                    "
-                  >
-                    Mi corazon esta lleno de huellas
-                  </h1>
-                </div>
-              }
-            />
-          </div>
-        </section> */}
-       {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
-        <section className="w-full mt-0 inset-0">
-          <Featured featuredProduct={featuredProduct}/>
-        </section>
-        
-        {/*<------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> 
-        <section className="w-full mt-0 inset-0">
-          <div className=" rounded-md h-[30vh] overflow-hidden">
-            <Vortex
-              backgroundColor="black"
-              rangeY={800}
-              particleCount={500}
-              baseHue={120}
-              className="flex items-center flex-col justify-center px-2 md:px-10 py-4 w-full h-full"
-            >
-              <h2 className="text-white text-5xl md:text-6xl font-bold text-center">
-                <FlipWords words={words} />
+    <main className="">
+      <section className="flex bg-[#000000] items-center justify-center flex-col">
+        <Navbar />
+        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
+          <section className="w-full mt-0 inset-0">
+            <Featured featuredProduct={featuredProduct}/>
+          </section>
+        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
+          <section className="bg-black">
+            <NewProducts newProducts={newProducts} />
+          </section>
+        {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> 
+          <section className="w-full mt-0 inset-0">
+            <div className="w-full h-full py-20">
+              <h2 className="max-w-7xl pl-4 mx-auto text-center text-xl md:text-5xl font-bold text-neutral-200 font-sans">
+                Sabías que...
               </h2>
-            </Vortex>
-          </div>
-        </section>
-       {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
-        <section className="bg-black">
-          <NewProducts newProducts={newProducts} />
-        </section>
-      {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> 
-        <section className="w-full mt-0 inset-0 h-screen">
-          <LampComponent/>
-        </section>*/} 
-      {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> 
-        <section className="w-full mt-0 inset-0">
-          <div className="w-full h-full py-20">
-            <h2 className="max-w-7xl pl-4 mx-auto text-center text-xl md:text-5xl font-bold text-neutral-200 font-sans">
-              Sabías que...
-            </h2>
-            <Carousel items={cards} />
-          </div>
-        </section> */}
-      <section className="bg-black">
-        <Footer></Footer>
+              <Carousel items={cards} />
+            </div>
+          </section> 
+        */}
+      <section className="w-full mt-0 inset-0">
+        <Footer />
       </section>
-    </main>
+    </section>
+  </main>
   );
 }
 

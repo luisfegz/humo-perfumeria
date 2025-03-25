@@ -25,6 +25,9 @@ const config = {
     },
     extend: {
       colors: {
+        teal: {
+          400: "#38b2ac", // Código de color de Tailwind para teal-400
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

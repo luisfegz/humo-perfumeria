@@ -60,7 +60,7 @@ export default function SearchPage(){
         </section>
         
         <section className="w-full mt-1 inset-0 h-[480px] md:h-[580px] lg:h-[950px]"/>
-        <Footer />
+        {/* <Footer /> */}
       </main>
     </>
   )

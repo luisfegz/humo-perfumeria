@@ -57,7 +57,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
         </section>
       </main>
       <section className="w-full mt-0 inset-0">
-        <Footer />
+        {/* <Footer /> */}
       </section>
     </>
   )

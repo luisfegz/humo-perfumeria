@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import { Alert, AlertTitle, AlertDescription } from "../ui/alert"; 
 
 const FooterContainer = styled.footer`
   border-top: 2px solid #3f3f46;
@@ -61,6 +62,11 @@ const Input = styled.input`
   border-radius: 0.375rem;
   outline: none;
   margin-bottom: 1rem;
+  border: 1px solid transparent;
+  
+  &:focus {
+    border-color: #14b8a6;
+  }
 
   @media (min-width: 640px) {
     width: 18rem;
@@ -88,15 +94,53 @@ const Button = styled.button`
 `;
 
 const Footer = () => {
+  const [userNumber, setUserNumber] = useState("");
+  const [alertVisible, setAlertVisible] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
+  const handleInputChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ""); // Permitir solo números
+    if (value.length <= 10) {
+      setUserNumber(value);
+    }
+  };
+
+  const goToWhatsapp = () => {
+    if (userNumber.length < 10) {
+      setAlertMessage("El número debe tener 10 dígitos.");
+      setAlertVisible(true);
+      setTimeout(() => setAlertVisible(false), 3000);
+      return;
+    }
+    
+    const message = `Hola, mi número es ${userNumber} y quiero recibir promociones y descuentos del club VIP.`;
+    const whatsappURL = `https://wa.me/3023639624?text=${encodeURIComponent(message)}`;
+    window.open(whatsappURL, "_blank");
+  };
+
   return (
     <FooterContainer>
+      {alertVisible && (
+        <div className="fixed top-[85px] left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md sm:left-auto sm:right-4 sm:translate-x-0 sm:top-[95px]">
+          <Alert className="flex flex-col items-center gap-4 p-4 bg-[#000000] text-white rounded-lg shadow-lg border border-gray-500">
+            <AlertTitle className="font-bold text-center text-2xl w-full">¡Atención!</AlertTitle>
+            <AlertDescription className="text-center">{alertMessage}</AlertDescription>
+          </Alert>
+        </div>
+      )}
       <FooterContent>
         <Title>
-          <Highlight>Free</Highlight> until you're ready to launch
+          <Highlight>Regístrate</Highlight> y disfruta de las promociones VIP
         </Title>
         <InputContainer>
-          <Input type="text" placeholder="Enter Your ph.no" />
-          <Button>Request Code</Button>
+          <Input
+            type="text"
+            placeholder="Ingresa celular"
+            value={userNumber}
+            onChange={handleInputChange}
+            maxLength="10"
+          />
+          <Button onClick={goToWhatsapp}>Accede al club VIP</Button>
         </InputContainer>
       </FooterContent>
     </FooterContainer>

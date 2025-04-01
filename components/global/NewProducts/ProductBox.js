@@ -5,12 +5,17 @@ import { useContext } from "react";
 import { CartContext } from "../CartContext";
 import Link from "next/link";
 import CartShop from "../../icons/CarShop";
+import { Router, useRouter } from "next/router";
 
 export default function ProductBox({_id, title, description, price, images}) {
   // Formatear el precio
   const formattedPrice = price.toLocaleString('es-CO');
   const { addProduct } = useContext(CartContext);
   const url = '/products/'+_id;
+  const router = useRouter();
+  const handleClick = () => {
+    router.push(url); // Esto navega a la URL de producto
+  };
   return (
     <Center>
       <>
@@ -18,7 +23,9 @@ export default function ProductBox({_id, title, description, price, images}) {
           className="rounded-[22px] max-w-sm p-4 sm:p-10 bg-zinc-900"
           href={url}
         >
-          <div className="lg:mb-4 lg:h-[445px] md:mb-6 md:h-[395px] sm:h-[395px] h-[280px]  ">
+          <div
+            onClick={handleClick}   
+            className="lg:mb-4 lg:h-[445px] md:mb-6 md:h-[395px] sm:h-[395px] h-[280px]  ">
             <img src={images[0]} width={300} height={300} alt=""/>
             <p className="text-base text-center mt-4 sm:text-xl mb-2 text-neutral-200">
               {title}

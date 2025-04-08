@@ -263,7 +263,7 @@ export default function CartPage() {
                 </h2>
 
                 <p className="text-sm max-w-sm mt-2 text-neutral-300">
-                  Déjenos tus datos de contacto para realizar la entrega de tu pedido o de la perona 
+                  Déjenos tus datos de contacto para realizar la entrega de tu pedido o de la persona 
                   que recibirá tu pedido.
                 </p>
 

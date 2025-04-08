@@ -20,6 +20,7 @@ const FooterContent = styled.div`
   @media (min-width: 768px) {
     flex-direction: row;
     padding: 1.75rem 3rem;
+    margin-left: 125px;
   }
 `;
 

@@ -56,9 +56,7 @@ export default function categoriasPage({mainCategories,categoriesProducts}) {
           </div>
         </section>
       </main>
-      <section className="flex bg-[#0a0a0a] justify-center w-full inset-0">
-        <Footer />
-      </section>
+      <Footer />
     </>
   )
 }

@@ -11,6 +11,7 @@ import axios from 'axios';
 import Table from '../../components/global/Table.js'
 import styled from "styled-components";
 import ClipLoader from "react-spinners/ClipLoader"; // Importar el spinner
+import Footer from '../../components/global/Footer';
 
 const ProductImageBox = styled.div`
   width: 70px;
@@ -369,10 +370,12 @@ export default function CartPage() {
               </div>
             )}
             </div>
+            
         </section>
-        {/* h-full was begore exactly riht here --> */}
-        <section className="w-full mt-1 inset-0 h-[1200px]"/>
+        
+        
       </main>
+      <Footer />
     </>
   )
 };

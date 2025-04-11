@@ -10,6 +10,8 @@ import styled from "styled-components";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import FadeLoader from "react-spinners/FadeLoader"; 
+import Footer from "../../../components/global/Footer.jsx";
+
 
 const CategoryHeader = styled.div`
     display: flex;
@@ -166,6 +168,7 @@ export default function CategoriesPage({
                 </section>
                 <section className="w-full mt-1 inset-0 h-[10px]"/>
             </main> 
+            <Footer />
         </>
     );
 }

@@ -11,6 +11,8 @@ import { Select } from "../../../components/ui/select";
 import { Label } from "../../../components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "../../../components/ui/alert";
 import { cn } from '../../../components/utils/cn';
+import Footer from "../../../components/global/Footer.jsx";
+
 // Styled Components
 const ColWrapper = styled.div`
   display: grid;
@@ -163,7 +165,8 @@ export default function ProductPage({ product }) {
                 </div>
             </section>
             {/* It is suppose to modify description text size to change h value above */}
-            <div className='h-[750px] bg-[#000000]'/>
+            <div className='h-[50px] bg-[#000000]'/>
+            <Footer />
         </>
     );
 }

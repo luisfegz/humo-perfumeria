@@ -59,9 +59,10 @@ export default function SearchPage(){
           </div>
         </section>
         
-        <section className="w-full mt-1 inset-0 h-[480px] md:h-[580px] lg:h-[950px]"/>
-        <Footer />
+        <section className="w-full mt-1 inset-0 h-[100px] md:h-[280px] lg:h-[250px]"/>
+        
       </main>
+      <Footer />
     </>
   )
 }

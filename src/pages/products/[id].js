@@ -165,7 +165,7 @@ export default function ProductPage({ product }) {
                 </div>
             </section>
             {/* It is suppose to modify description text size to change h value above */}
-            <div className='h-[50px] bg-[#000000]'/>
+            <div className='h-[600px] bg-[#000000]'/>
             <Footer />
         </>
     );

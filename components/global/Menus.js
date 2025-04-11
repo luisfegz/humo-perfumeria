@@ -25,9 +25,7 @@ export const PRODUCTS = [
   ];
   
   export const Icons = [
-    { name: "logo-facebook", link: "#" },
-    { name: "logo-twitter", link: "#" },
-    { name: "logo-github", link: "#" },
-    { name: "logo-linkedin", link: "#" },
-    { name: "logo-instagram", link: "#" },
+    { name: "logo-facebook", link: "https://www.facebook.com/profile.php?id=61575169800092" },
+    { name: "logo-instagram", link: "https://www.instagram.com/beastsupplycol/" },
+    { name: "logo-tiktok", link: "https://www.tiktok.com/@beastsupply"},
   ];

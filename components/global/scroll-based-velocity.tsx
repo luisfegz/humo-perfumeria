@@ -17,7 +17,7 @@ interface VelocityScrollProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultVelocity?: number;
   className?: string;
   numRows?: number;
-  minScale?: number; // ✅ nuevo prop opcional
+  minScale?: number;
 }
 
 interface ParallaxProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -68,12 +68,8 @@ function ParallaxText({
           setRepetitions(3);
         }
 
-        // 🚀 escala si pantalla < 768px
-        if (containerWidth < 768) {
-          setScaleFactor(minScale);
-        } else {
-          setScaleFactor(2.5);
-        }
+        // solo calcula una vez en resize
+        setScaleFactor(containerWidth < 768 ? minScale : 1);
       }
     };
 
@@ -125,9 +121,9 @@ function ParallaxText({
 }
 
 export function VelocityScroll({
-  defaultVelocity = 1.8,
+  defaultVelocity = 5,
   numRows = 1,
-  minScale = 3, // ✅ por defecto, escala 1.5x en móviles
+  minScale = 3,
   children,
   className,
   ...props

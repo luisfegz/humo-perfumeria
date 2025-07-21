@@ -22,8 +22,8 @@ const Navbar = () => {
             <Image
               src="/favicon.png"
               alt="Beast Supply"
-              width={68}
-              height={68}
+              width={64}
+              height={64}
               className="shadow-sm"
             />
           </Link>
@@ -95,7 +95,7 @@ const Navbar = () => {
               href='/search'
               className="
                 inline-flex h-12 text-xl items-center justify-center z-40 
-                 px-3.5 font-normal md:font-medium text-slate-100 
+                 px-2 font-normal md:font-medium text-slate-100 
               "
             >
               <SearchIcon />

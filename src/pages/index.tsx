@@ -3,8 +3,13 @@ import Image from "next/image";
 import React from "react";
 
 
+import GMN from "../../public/GMN.png";
+import proscience from "../../public/proscience.png";
+
 import { GetServerSideProps } from "next";
 import { Button } from "../../components/ui/button";
+
+import {  VelocityScroll } from "../../components/global/scroll-based-velocity";
 import { LampComponent } from "../../components/global/lamp";
 import { ContainerScroll } from "../../components/global/container-scroll-animation";
 import Navbar from "../../components/global/Navbar";
@@ -145,7 +150,15 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
             <Featured featuredProduct={featuredProduct}/>
           </section>
         {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
-          <section className="bg-black">
+          <section className="bg-black mt-8 md:mt-2 w-full text-white">
+            <VelocityScroll>
+               <div className="flex">
+                <Image src={proscience}  alt="Marca" width={1800} height={300} className="object-contain" /> 
+               </div>
+            </VelocityScroll>
+          </section>
+        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
+          <section className="bg-black mt-[-20px] md:mt-[-95px]">
             <NewProducts newProducts={newProducts} />
           </section>
         {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> */}

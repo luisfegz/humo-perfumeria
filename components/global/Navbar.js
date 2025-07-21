@@ -21,12 +21,11 @@ const Navbar = () => {
           <Link href='/' className='flex items-center z-40 '>
             <Image
               src="/favicon.png"
-              alt="Champion Store Logo"
+              alt="Beast Supply"
               width={68}
               height={68}
               className="shadow-sm"
             />
-            <span className='w-full font-semibold text-black-500'></span>
           </Link>
           <div className='hidden items-center space-x-4 sm:flex'>
             <ul

@@ -11,19 +11,17 @@ import {
 } from "motion/react";
 import React, { useEffect, useRef, useState } from "react";
 
-import { cn } from "../../lib/utils";
+import { cn } from '../../lib/utils'
 
 interface VelocityScrollProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultVelocity?: number;
   className?: string;
   numRows?: number;
-  minScale?: number;
 }
 
 interface ParallaxProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   baseVelocity: number;
-  minScale: number;
 }
 
 export const wrap = (min: number, max: number, v: number) => {
@@ -34,7 +32,6 @@ export const wrap = (min: number, max: number, v: number) => {
 function ParallaxText({
   children,
   baseVelocity = 100,
-  minScale,
   ...props
 }: ParallaxProps) {
   const baseX = useMotionValue(0);
@@ -49,35 +46,25 @@ function ParallaxText({
     clamp: false,
   });
 
-  const [repetitions, setRepetitions] = useState(3);
-  const [scaleFactor, setScaleFactor] = useState(1);
-
+  const [repetitions, setRepetitions] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const calculate = () => {
+    const calculateRepetitions = () => {
       if (containerRef.current && textRef.current) {
         const containerWidth = containerRef.current.offsetWidth;
         const textWidth = textRef.current.offsetWidth;
-
-        if (textWidth > 0) {
-          const newRepetitions = Math.ceil(containerWidth / textWidth) + 2;
-          setRepetitions(newRepetitions);
-        } else {
-          setRepetitions(3);
-        }
-
-        // solo calcula una vez en resize
-        setScaleFactor(containerWidth < 768 ? minScale : 1);
+        const newRepetitions = Math.ceil(containerWidth / textWidth) + 2;
+        setRepetitions(newRepetitions);
       }
     };
 
-    calculate();
+    calculateRepetitions();
 
-    window.addEventListener("resize", calculate);
-    return () => window.removeEventListener("resize", calculate);
-  }, [children, minScale]);
+    window.addEventListener("resize", calculateRepetitions);
+    return () => window.removeEventListener("resize", calculateRepetitions);
+  }, [children]);
 
   const x = useTransform(baseX, (v) => `${wrap(-100 / repetitions, 0, v)}%`);
 
@@ -99,21 +86,14 @@ function ParallaxText({
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-hidden"
+      className="w-full overflow-hidden whitespace-nowrap"
       {...props}
     >
-      <motion.div
-        className="flex whitespace-nowrap"
-        style={{ x, scale: scaleFactor }}
-      >
+      <motion.div className="inline-block" style={{ x }}>
         {Array.from({ length: repetitions }).map((_, i) => (
-          <div
-            key={i}
-            ref={i === 0 ? textRef : null}
-            className="flex items-center"
-          >
-            {children}
-          </div>
+          <span key={i} ref={i === 0 ? textRef : null}>
+            {children}{" "}
+          </span>
         ))}
       </motion.div>
     </div>
@@ -123,21 +103,22 @@ function ParallaxText({
 export function VelocityScroll({
   defaultVelocity = 5,
   numRows = 1,
-  minScale = 3,
   children,
   className,
   ...props
 }: VelocityScrollProps) {
   return (
     <div
-      className={cn("relative w-full", className)}
+      className={cn(
+        "relative w-full text-2xl tracking-[-0.02em] md:text-3xl md:leading-[5rem]",
+        className,
+      )}
       {...props}
     >
       {Array.from({ length: numRows }).map((_, i) => (
         <ParallaxText
           key={i}
           baseVelocity={defaultVelocity * (i % 2 === 0 ? 1 : -1)}
-          minScale={minScale}
         >
           {children}
         </ParallaxText>

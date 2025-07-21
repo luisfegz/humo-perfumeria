@@ -150,14 +150,6 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
             <Featured featuredProduct={featuredProduct}/>
           </section>
         {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
-          <section className="bg-black mt-8 md:mt-2 w-full text-white">
-            <VelocityScroll>
-               <div className="flex">
-                <Image src={proscience}  alt="Marca" width={1800} height={300} className="object-contain" /> 
-               </div>
-            </VelocityScroll>
-          </section>
-        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
           <section className="bg-black mt-[-20px] md:mt-[-95px]">
             <NewProducts newProducts={newProducts} />
           </section>

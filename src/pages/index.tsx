@@ -171,7 +171,7 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
 
 
 export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
-  const featuredProductId = '6699a7bbcf0844c86a8dfe88';
+  const featuredProductId = '68ac5fbfa555ec88879a63f8';
   await mongooseConnect();
   const featuredProduct = await Product.findById(featuredProductId);
   {/* Limits of elements of NewProducts section is located here -----------> * */}

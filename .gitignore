@@ -36,3 +36,12 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+
+# --- ENV SECRETS (ignore all .env everywhere) ---
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+
+# (ya tenías esto, puedes mantenerlo o quitarlo porque lo cubre lo de arriba)
+# .env*.local

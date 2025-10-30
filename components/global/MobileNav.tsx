@@ -47,10 +47,10 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/categories/67aaade4aee07ae0fb2f3b94')
+                      closeOnCurrent('/categories/69027883ee2d9afadf00b3ed')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/categories/67aaade4aee07ae0fb2f3b94'>
+                    href='/categories/69027883ee2d9afadf00b3ed'>
                     Proteínas
                   </Link>
                 </li>
@@ -58,10 +58,10 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/categories/66999dc1a73ac48ade00b6d5')
+                      closeOnCurrent('/categories/69024bb3a9c8c1bd51846e06')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/categories/66999dc1a73ac48ade00b6d5'>
+                    href='/categories/69024bb3a9c8c1bd51846e06'>
                     Creatinas
                   </Link>
                 </li>
@@ -69,11 +69,22 @@ const MobileNav = () => {
                 <li>
                   <Link
                     onClick={() =>
-                      closeOnCurrent('/categories/6699a08537341e64c70a8ec0')
+                      closeOnCurrent('/categories/69027804ee2d9afadf00b3de')
                     }
                     className='flex items-center w-full font-medium text-xl text-white'
-                    href='/categories/6699a08537341e64c70a8ec0'>
-                    Boost
+                    href='/categories/69027804ee2d9afadf00b3de'>
+                    Prentrenos
+                  </Link>
+                </li>
+                <li className='my-3 h-px w-full bg-zinc-700' />
+                <li>
+                  <Link
+                    onClick={() =>
+                      closeOnCurrent('/categories/69027decee2d9afadf00b483')
+                    }
+                    className='flex items-center w-full font-medium text-xl text-white'
+                    href='/categories/69027decee2d9afadf00b483'>
+                    Quemadores
                   </Link>
                 </li>
               </>

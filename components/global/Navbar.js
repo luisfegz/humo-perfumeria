@@ -56,7 +56,7 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/categories/67aaade4aee07ae0fb2f3b94'
+                  href='/categories/69027883ee2d9afadf00b3ed'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
@@ -67,7 +67,7 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/categories/66999dc1a73ac48ade00b6d5'
+                  href='/categories/69024bb3a9c8c1bd51846e06'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
@@ -78,13 +78,24 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href='/categories/6699a08537341e64c70a8ec0'
+                  href='/categories/69027804ee2d9afadf00b3de'
                   className={buttonVariants({
                     variant: 'ghost',
                     size: 'sm',
                   })}
                 >
                   Prentrenos
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href='/categories/69027decee2d9afadf00b483'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Quemadores
                 </Link>
               </li>
             </ul>

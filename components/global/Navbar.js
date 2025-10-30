@@ -24,7 +24,7 @@ const Navbar = () => {
       </section>
       <MaxWidthWrapper>
         <div className='flex h-[80px] items-center justify-between '>
-          <Link href='/' className='flex items-center z-40 h-[64px] '>
+          <Link href='/' className='flex items-center z-40  '>
             <Image
               src="/favicon.png"
               alt="Beast Supply"

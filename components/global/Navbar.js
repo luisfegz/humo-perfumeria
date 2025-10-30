@@ -30,7 +30,7 @@ const Navbar = () => {
               alt="Beast Supply"
               width={64}
               height={64}
-              className="shadow-sm"
+              className="shadow-sm h-50"
             />
           </Link>
           <div className='hidden items-center space-x-4 sm:flex'>

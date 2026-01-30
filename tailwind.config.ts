@@ -163,7 +163,7 @@ const config = {
         third: 'moveInCircle 40s linear infinite',
         fourth: 'moveHorizontal 40s ease infinite',
         fifth: 'moveInCircle 20s ease infinite',
-        slider: 'slider 10s linear infinite',
+        slider: 'slider 25s linear infinite',
       },
     },
   },

@@ -10,7 +10,7 @@ function Slider() {
     // Carousel -> Group -> Card
     // Carousel -> Group -> Card
     <div className="w-full flex overflow-hidden">
-        <div className='flex items-center animate-slider'>
+        <div className='flex items-center animate-slider [will-change:transform]'>
             <div className='relative flex-[0_0_280px] h-[140px] overflow-hidden object-cover md:flex-[0_0_420px] md:h-[180px] lg:flex-[0_0_520px] lg:h-[220px]'>
                 <Image
                     src="/Slide1.png"

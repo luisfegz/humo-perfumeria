@@ -13,6 +13,7 @@ import {  VelocityScroll } from "../../components/global/scroll-based-velocity";
 import { LampComponent } from "../../components/global/lamp";
 import { ContainerScroll } from "../../components/global/container-scroll-animation";
 import Navbar from "../../components/global/Navbar";
+import Slider from "../../components/global/Slider";
 import Footer from "../../components/global/Footer.jsx";
 import Featured from "../../components/global/Featured";
 import { mongooseConnect } from "../../lib/mongoose";
@@ -145,12 +146,16 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
     <main className="">
       <section className="flex bg-[#000000] items-center justify-center flex-col">
         <Navbar />
-        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
+        {/*<--------------------------------- First Section: Experimental ---------------------------------> */}
+          <section className="w-full bg-white">
+            <Slider />
+          </section>
+        {/*<--------------------------------- Third Section: Experimental ---------------------------------> 
           <section className="w-full mt-0 inset-0">
             <Featured featuredProduct={featuredProduct}/>
-          </section>
-        {/*<--------------------------------- Third Section: Experimental ---------------------------------> */}
-          <section className="bg-black mt-[-20px] md:mt-[-95px]">
+          </section>*/}
+        {/*<--------------------------------- Third Section: Experimental : bg-black mt-[-20px] md:mt-[-95px] ---------------------------------> */}
+          <section className="bg-black ">
             <NewProducts newProducts={newProducts} />
           </section>
         {/* <------------------------------- Second Section: Lamp Component (Maybe in this home page it's better hide this ) --------------------------------> */}

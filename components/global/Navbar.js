@@ -16,12 +16,12 @@ const Navbar = () => {
   const totalProductCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <nav className='sticky h-[106px] md:h-[156px] inset-x-0 top-0 z-30 w-full border-b border-zinc-700 bg-black transition-all'>
-      <section className="bg-[#ff2929] my-[-2px] w-full text-white">
+    <nav className='sticky  inset-x-0 top-0 z-30 w-full border-b border-zinc-700 bg-black transition-all'>
+      {/*<section className="bg-[#ff2929] my-[-2px] w-full text-white"  h-[106px] md:h-[156px]>
         <VelocityScroll>
           20% OFF + ¡Envio gratis! +
         </VelocityScroll>
-      </section>
+      </section>*/}
       <MaxWidthWrapper>
         <div className='flex h-[80px] items-center justify-between '>
           <Link href='/' className='flex items-center z-40 h-[64px] '>

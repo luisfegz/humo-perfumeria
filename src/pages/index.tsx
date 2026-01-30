@@ -14,6 +14,7 @@ import { LampComponent } from "../../components/global/lamp";
 import { ContainerScroll } from "../../components/global/container-scroll-animation";
 import Navbar from "../../components/global/Navbar";
 import Slider from "../../components/global/Slider";
+import CarouselSlider from "../../components/global/CarouselSlider";
 import Footer from "../../components/global/Footer.jsx";
 import Featured from "../../components/global/Featured";
 import { mongooseConnect } from "../../lib/mongoose";
@@ -148,8 +149,12 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
         <Navbar />
         {/*<--------------------------------- First Section: Experimental ---------------------------------> */}
           <section className="w-full bg-white">
-            <Slider />
+            <CarouselSlider />
           </section>
+        {/*<--------------------------------- First Section: Experimental ---------------------------------> 
+          <section className="w-full bg-white">
+            <Slider />
+          </section>*/}
         {/*<--------------------------------- Third Section: Experimental ---------------------------------> 
           <section className="w-full mt-0 inset-0">
             <Featured featuredProduct={featuredProduct}/>

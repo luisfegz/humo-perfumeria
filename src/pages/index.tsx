@@ -27,6 +27,7 @@ import { Badge } from "lucide-react";
 import { FlipWords } from "../../components/ui/flip-words";
 import { Carousel, Card } from "../../components/ui/apple-cards-carousel";
 import { BgBeam } from "../../components/global/BgBeam.js";
+import PromoPopup from "../../components/global/PromoPopup";
 
 
 interface HomeProps {
@@ -145,6 +146,7 @@ export default function Home({ featuredProduct, newProducts }: HomeProps) {
   
   return (
     <main className="">
+      <PromoPopup />
       <section className="flex bg-[#000000] items-center justify-center flex-col">
         <Navbar />
         {/*<--------------------------------- First Section: Experimental ---------------------------------> */}

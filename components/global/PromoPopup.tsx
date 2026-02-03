@@ -22,7 +22,7 @@ export default function PopupPromo() {
       const timer = setTimeout(() => {
         setOpen(true);
         localStorage.setItem("promo_seen", "true");
-      }, 15000);
+      }, 5000);
 
       return () => clearTimeout(timer);
     }

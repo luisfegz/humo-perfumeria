@@ -35,7 +35,7 @@ export default function PopupPromo() {
           <DialogTitle>Promoción especial</DialogTitle>
           <DialogDescription>
             Aprovecha <b>domicilio gratis</b> por compras superiores a{" "}
-            <b>200.000 COP</b>.
+            <b>120.000 COP</b>.
           </DialogDescription>
         </DialogHeader>
 

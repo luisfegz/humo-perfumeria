@@ -134,7 +134,7 @@ export default function CartPage() {
     message += `Departamento: ${departamento}\n`;
   
     // Enviar mensaje a WhatsApp
-    const whatsappURL = `https://wa.me/573023639624?text=${encodeURIComponent(message)}`;
+    const whatsappURL = `https://wa.me/573105919885?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, '_blank');
   }
   

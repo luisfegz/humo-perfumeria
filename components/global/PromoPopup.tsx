@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
+import Image from "next/image";
 
 export default function PopupPromo() {
   const [open, setOpen] = useState(false);
@@ -30,25 +31,31 @@ export default function PopupPromo() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
-        <DialogHeader className="space-y-3">
-          <DialogTitle className="text-2xl md:text-3xl font-bold">
+      <DialogContent className="p-0 overflow-hidden">
+        
+        {/* Imagen promo */}
+        <div className="relative w-full h-[260px] md:h-[320px]">
+          <Image
+            src="/promo-popup.png" // 👈 pon aquí tu imagen
+            alt="Promoción especial"
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+
+        {/* Texto opcional debajo */}
+        <DialogHeader className="p-6">
+          <DialogTitle className="text-2xl md:text-3xl font-bold text-center">
             Promoción especial
           </DialogTitle>
-
-          <DialogDescription className="text-lg md:text-xl leading-relaxed">
-            Aprovecha <b>domicilio gratis</b> por compras superiores a{" "}
-            <b>200.000 COP</b>.
-          </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-4">
-          <DialogClose asChild>
-            <Button variant="outline" className="text-base px-6">
-              Close
-            </Button>
-          </DialogClose>
-        </DialogFooter>
+        {/* X cerrar */}
+        <DialogClose className="absolute right-4 top-4 text-white bg-black/60 rounded-full p-1 hover:bg-black">
+          promo-popup
+        </DialogClose>
+
       </DialogContent>
     </Dialog>
   );

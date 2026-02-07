@@ -34,12 +34,12 @@ export default function PopupPromo() {
       <DialogContent className="p-0 overflow-hidden">
         
         {/* Imagen promo */}
-        <div className="relative w-full h-[260px] md:h-[320px]">
+        <div className="relative w-auto h-auto">
           <Image
             src="/promo-popup.png" // 👈 pon aquí tu imagen
             alt="Promoción especial"
             fill
-            className="object-cover"
+            className="object-cover h-[1536px] w-[1024px]"
             priority
           />
         </div>

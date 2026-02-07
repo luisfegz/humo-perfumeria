@@ -30,9 +30,9 @@ export default function PopupPromo() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[95%] max-w-2xl p-10">
-        <DialogHeader className="space-y-4">
-          <DialogTitle className="text-3xl md:text-4xl font-bold">
+      <DialogContent>
+        <DialogHeader className="space-y-3">
+          <DialogTitle className="text-2xl md:text-3xl font-bold">
             Promoción especial
           </DialogTitle>
 
@@ -42,9 +42,9 @@ export default function PopupPromo() {
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-6">
+        <DialogFooter className="mt-4">
           <DialogClose asChild>
-            <Button variant="outline" className="text-base px-6 py-3">
+            <Button variant="outline" className="text-base px-6">
               Close
             </Button>
           </DialogClose>

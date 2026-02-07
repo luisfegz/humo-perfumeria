@@ -22,7 +22,7 @@ export default function PopupPromo() {
       const timer = setTimeout(() => {
         setOpen(true);
         localStorage.setItem("promo_seen", "true");
-      }, 5000);
+      }, 15000);
 
       return () => clearTimeout(timer);
     }
@@ -30,18 +30,23 @@ export default function PopupPromo() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Promoción especial</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="w-[95%] max-w-2xl p-10">
+        <DialogHeader className="space-y-4">
+          <DialogTitle className="text-3xl md:text-4xl font-bold">
+            Promoción especial
+          </DialogTitle>
+
+          <DialogDescription className="text-lg md:text-xl leading-relaxed">
             Aprovecha <b>domicilio gratis</b> por compras superiores a{" "}
-            <b>120.000 COP</b>.
+            <b>200.000 COP</b>.
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter>
+        <DialogFooter className="mt-6">
           <DialogClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline" className="text-base px-6 py-3">
+              Close
+            </Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

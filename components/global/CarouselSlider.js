@@ -56,7 +56,7 @@ export default function CarouselSlider() {
         ))}
       </div>
 
-      {/* Controles */}
+      {/* Controles 
       <button
         onClick={goPrev}
         className="absolute right-[88px] bottom-5 z-10 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-black flex items-center justify-center transition"
@@ -82,10 +82,10 @@ export default function CarouselSlider() {
         <span className="text-sm opacity-90">{paused ? "Play" : "Pause"}</span>
       </button>
 
-      {/* Indicador 1/6 */}
+      {/* Indicador 1/6 
       <div className="absolute left-6 top-5 z-10 px-3 py-1 rounded-full bg-black/60 text-white text-sm">
         {index + 1}/{total}
-      </div>
+      </div>*/}
     </div>
   );
 }

@@ -17,16 +17,11 @@ export default function PopupPromo() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const alreadySeen = localStorage.getItem("promo_seen");
+    const timer = setTimeout(() => {
+      setOpen(true);
+    }, 4500);
 
-    if (!alreadySeen) {
-      const timer = setTimeout(() => {
-        setOpen(true);
-        localStorage.setItem("promo_seen", "true");
-      }, 3000);
-
-      return () => clearTimeout(timer);
-    }
+    return () => clearTimeout(timer);
   }, []);
 
   return (

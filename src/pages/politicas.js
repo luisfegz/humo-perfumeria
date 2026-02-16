@@ -15,7 +15,7 @@ export default function ProductsPage({products}) {
                 {/* TÉRMINOS Y CONDICIONES */}
                 <div>
                 <h2 className="text-3xl font-bold mb-6">TÉRMINOS Y CONDICIONES</h2>
-                <p className="text-sm text-gray-400 mb-6">Última actualización: [Fecha]</p>
+                <p className="text-sm text-gray-400 mb-6">Última actualización: 15/02/2026</p>
 
                 <h3 className="text-xl font-semibold mt-6 mb-2">1. Información general</h3>
                 <p className="text-gray-300">

@@ -365,6 +365,7 @@ export default function CartPage() {
                     Realizar pedido
                     <WhatsAppIcon className="ml-2 h-3.5 sm:h-3.8 md:h-4 lg:h-5" />
                   </button>
+                  <p className='text-gray-300 mt-4'>Al realizar el pedido el usuario acepta terminos y condiciones del sitio web.</p>
                   <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent my-8 h-[1px] w-full" />
                 </form>
               </div>

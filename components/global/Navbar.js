@@ -45,6 +45,17 @@ const Navbar = () => {
             >
               <li>
                 <Link
+                  href='/politicas'
+                  className={buttonVariants({
+                    variant: 'ghost',
+                    size: 'sm',
+                  })}
+                >
+                  Politicas
+                </Link>
+              </li>
+              <li>
+                <Link
                   href='/todo'
                   className={buttonVariants({
                     variant: 'ghost',

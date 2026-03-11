@@ -19,7 +19,7 @@ export default function PopupPromo() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setOpen(true);
-    }, 4500);
+    }, 18000);
 
     return () => clearTimeout(timer);
   }, []);

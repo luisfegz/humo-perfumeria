@@ -28,8 +28,8 @@ const Navbar = () => {
             <Image
               src="/favicon.png"
               alt="Beast Supply"
-              width={64}
-              height={64}
+              width={70}
+              height={70}
               className="shadow-sm"
             />
           </Link>

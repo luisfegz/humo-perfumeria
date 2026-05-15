@@ -65,50 +65,6 @@ const Navbar = () => {
                   Todo
                 </Link>
               </li>
-              <li>
-                <Link
-                  href='/categories/69027883ee2d9afadf00b3ed'
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    size: 'sm',
-                  })}
-                >
-                  Proteínas
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href='/categories/69024bb3a9c8c1bd51846e06'
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    size: 'sm',
-                  })}
-                >
-                  Creatinas
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href='/categories/69027804ee2d9afadf00b3de'
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    size: 'sm',
-                  })}
-                >
-                  Prentrenos
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href='/categories/69027decee2d9afadf00b483'
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    size: 'sm',
-                  })}
-                >
-                  Quemadores
-                </Link>
-              </li>
             </ul>
           </div>
           <aside

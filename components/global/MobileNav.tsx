@@ -54,7 +54,6 @@ const MobileNav = () => {
                     Todos los productos
                   </Link>
                 </li>
-                <li className='my-3 h-px w-full bg-zinc-700' />
               </>
           </ul>
         </div>

@@ -109,22 +109,30 @@ export default function ProductPage({ product }) {
                             <div className='border-s-black mb-5 '>
                                 {/* Selector para pesos */}
                                 <LabelInputContainer>
-                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un peso:</Label>
+                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un tamaño:</Label>
                                     <Select
                                         id="weight-select"
                                         value={selectedWeight}
                                         onChange={handleWeightChange}
-                                        className=""
+                                          className="
+                                                w-full
+                                                h-12 sm:h-10
+                                                px-3
+                                                text-base sm:text-sm
+                                                leading-normal
+                                                rounded-md
+                                                box-border
+                                            "
                                     >
                                         {product.weightAndPrices?.map(option => (
-                                            <option key={option.weight} value={option.weight}>
+                                            <option className="text-sm" key={option.weight} value={option.weight}>
                                                 {option.weight}
                                             </option>
                                         )) || <option>Sin opciones disponibles</option>}
                                     </Select>
                                     <br />
-                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un sabor:</Label>
-                                    {/* Selector de sabor */}
+                                    {/* <Label htmlFor="weight-select" className="block mb-2">Selecciona un sabor:</Label>
+                                    
                                     <Select
                                         id="flavor-select"
                                         value={selectedFlavor}
@@ -136,7 +144,7 @@ export default function ProductPage({ product }) {
                                             {flavor}
                                         </option>
                                         )) || <option>Sin opciones disponibles</option>}
-                                    </Select>
+                                    </Select> */}
                                     <br />
                                 </LabelInputContainer>
                                     

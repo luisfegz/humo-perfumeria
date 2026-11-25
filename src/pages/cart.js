@@ -117,7 +117,7 @@ export default function CartPage() {
   
         // Construir el mensaje para el producto actual
         message += `- ${product.title} 
-          (Peso: ${cartItem.weight}, Sabor: ${cartItem.flavor}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
+          (Tamaño: ${cartItem.weight}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
       }
     });
   
@@ -134,7 +134,7 @@ export default function CartPage() {
     message += `Departamento: ${departamento}\n`;
   
     // Enviar mensaje a WhatsApp
-    const whatsappURL = `https://wa.me/573105919885?text=${encodeURIComponent(message)}`;
+    const whatsappURL = `https://wa.me/573154044411?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, '_blank');
   }
   
@@ -173,8 +173,7 @@ export default function CartPage() {
                       <thead>
                         <tr>
                           <th>Producto  <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                          <th>Peso <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
-                          <th>Sabor <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
+                          <th>Tamaño <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
                           {/*<th>Precio por Unidad</th>*/}
                           <th>Cantidad <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
                           <th>Total <div className="bg-gradient-to-r from-transparent via-neutral-700 to-transparent h-[1px] w-full" /></th>
@@ -207,7 +206,7 @@ export default function CartPage() {
                                     {product.title}
                                   </td>
                                   <td>{weightPrice.weight}</td>
-                                  <td>{flavor}</td>
+                                  
                                   <td>
                                     <button
                                       className="border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-[#303030] text-white border-black mx-[2px]"
@@ -238,7 +237,7 @@ export default function CartPage() {
 
                         {/* Fila Total */}
                         <tr>
-                          <td colSpan="4" className="py-6 uppercase text-gray-300 font-semibold text-xs">
+                          <td colSpan="3" className="py-6 uppercase text-gray-300 font-semibold text-xs">
                             Total de la compra:
                           </td>
                           <td className="font-bold">

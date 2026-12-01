@@ -1,97 +1,51 @@
-import { BackgroundGradient } from "../../ui/background-gradient";
-import Center from "../Center";
-import CartIcon from "../../icons/CartIcon";
-import { useContext } from "react";
-import { CartContext } from "../CartContext";
 import Link from "next/link";
-import CartShop from "../../icons/CarShop";
-import { Router, useRouter } from "next/router";
 
-export default function ProductBox({_id, title, description, price, images}) {
-  // Formatear el precio
-  const formattedPrice = price.toLocaleString('es-CO');
-  const { addProduct } = useContext(CartContext);
-  const url = '/products/'+_id;
-  const router = useRouter();
-  const handleClick = () => {
-    router.push(url); // Esto navega a la URL de producto
-  };
+const formatCOP = (n) =>
+  Number(n || 0).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+
+// Card de producto estilo HUMO. Solo lee campos existentes del schema (no los modifica).
+export default function ProductBox({ _id, title, price, images, weightAndPrices }) {
+  const url = "/products/" + _id;
+
+  // "Desde $X": el menor precio entre los tamaños; si no hay tamaños, el precio base
+  const prices = (weightAndPrices || []).map((w) => w.priceUnit).filter((p) => typeof p === "number");
+  const fromPrice = prices.length ? Math.min(...prices) : price;
+  const hasSizes = prices.length > 1;
+
   return (
-    <Center>
-      <>
-        <BackgroundGradient
-          className="rounded-[22px] max-w-sm p-4 sm:p-10 bg-zinc-900"
-          href={url}
-        >
-          <div
-            onClick={handleClick}   
-            className="lg:mb-4 lg:h-[445px] md:mb-6 md:h-[395px] sm:h-[395px] h-[280px]  ">
-            <img src={images[0]} width={300} height={300} alt=""/>
-            <p className="text-base text-center mt-4 sm:text-xl mb-2 text-neutral-200">
-              {title}
-            </p>
-            <p className="text-sm text-center mb-3 sm:text-xl mt-2 text-neutral-200">
-              {formattedPrice} COP
-            </p>
-            {/* ANTES grid-cols-2 */}
-            <div className="grid grid-cols-1 gap-[8px]">
-              {/*
-              <div>
-                <button 
-                  onClick={() => addProduct(_id)}
-                  className="
-                      mt-5 w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12 md:text-xl items-center justify-center z-40
-                      font-normal md:font-medium focus:outline-none 
-                      shadow-[0_0_0_3px_#000000_inset] px-3.5 py-4 bg-transparent border
-                      border-white text-white  rounded-lg transform 
-                    transition duration-400 hover:-translate-y-1 text-base
-                    "
-                >
-                    + <CartIcon className="ml-[1.2px] h-[16px] md:h-4 lg:h-5" />
-                </button>  
-              </div>
-              TEMPORALMENTE DESHABILITADO
-              */}
-              
-              <div>
-                <Link 
-                  href={'/products/'+_id}
-                  className="
-                      mt-5 w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12 md:text-xl items-center justify-center z-40
-                      font-medium focus:outline-none 
-                      shadow-[0_0_0_3px_#000000_inset] px-3 py-4 bg-transparent border
-                      border-white text-white  rounded-lg transform 
-                    transition duration-400 hover:-translate-y-1 text-base
-                    "
-                >
-                    Comprar&nbsp;<CartShop className="ml-[1.2px] h-[16px] md:h-4 lg:h-5" />
-                </Link>  
-              </div>
-              
-            </div>
-            {/* 
-            TEMPORALMENTE DESHABILITADO
-            <Link 
-              href='/cart' 
-              onClick={() => addProduct(_id)}
-              className="
-                  mt-5 w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12  text-base md:text-xl animate-shimmer items-center justify-center z-40
-                  px-3.5 font-normal md:font-medium focus:outline-none 
-                  
+    <div className="group flex h-full flex-col">
+      <Link href={url} className="relative block aspect-square overflow-hidden rounded-[5px] bg-humo-soft">
+        {images?.[0] && (
+          <img
+            src={images[0]}
+            alt={title}
+            loading="lazy"
+            className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
+        {images?.[1] && (
+          <img
+            src={images[1]}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-contain p-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-humo-soft"
+          />
+        )}
+      </Link>
 
-                  shadow-[0_0_0_3px_#000000_inset] py-4 bg-transparent border
-                  border-white text-white  rounded-lg transform 
-                  transition duration-400 hover:-translate-y-1
-                "
-            >
-                Comprar<CartShop className="ml-[6px] h-[20px] md:h-4 lg:h-5" />
-            </Link>
-            */}
-          </div>
-          
-          
-        </BackgroundGradient>
-      </>
-    </Center>
+      <div className="flex flex-1 flex-col items-center px-1 pt-3 text-center">
+        <Link href={url} className="line-clamp-2 text-[13px] md:text-sm text-humo-ink hover:underline">
+          {title}
+        </Link>
+        <p className="mt-1.5 text-[13px] md:text-sm font-semibold text-humo-black">
+          {hasSizes && <span className="font-normal text-humo-muted">Desde </span>}
+          {formatCOP(fromPrice)}
+        </p>
+        <Link href={url} className="humo-btn-outline mt-3 w-full text-xs md:text-[13px]">
+          {hasSizes ? "Seleccionar opciones" : "Comprar"}
+        </Link>
+      </div>
+    </div>
   );
-};
+}

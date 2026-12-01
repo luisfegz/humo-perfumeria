@@ -27,7 +27,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           background: useMotionTemplate`
           radial-gradient(
             ${visible ? radius + "px" : "0px"} circle at ${mouseX}px ${mouseY}px,
-            var(--blue-500),
+            #d4b56a,
             transparent 80%
           )
         `,

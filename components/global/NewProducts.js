@@ -1,14 +1,21 @@
+import Link from "next/link";
 import ProductBox from "./NewProducts/ProductBox.js";
 import ProductsGrid from "./NewProducts/ProductsGrid";
 
-export default function NewProducts( {newProducts} ) {
+export default function NewProducts({ newProducts, title = "Lo nuevo", showAll = true }) {
     return (
-        <div className="mt-[32px] md:mt-[40px] lg:mt-[110px] mb-[32px] md:mb-[40px] lg:mb-[110px]">
+        <section className="py-12 md:py-16">
+            <h2 className="humo-title mb-8 md:mb-10">{title}</h2>
             <ProductsGrid>
-                {newProducts?.length > 0 && newProducts.map(newProducts => (
-                    <ProductBox {...newProducts}/>
+                {newProducts?.length > 0 && newProducts.map(product => (
+                    <ProductBox key={product._id} {...product} />
                 ))}
             </ProductsGrid>
-        </div>
+            {showAll && (
+                <div className="mt-10 flex justify-center">
+                    <Link href="/todo" className="humo-btn uppercase tracking-wider">Ver todos</Link>
+                </div>
+            )}
+        </section>
     );
 }

@@ -1,5 +1,4 @@
 import React, { ReactNode } from 'react';
-import Center from '../Center.js';
 
 interface ProductsGridProps {
   children: ReactNode;
@@ -7,23 +6,10 @@ interface ProductsGridProps {
 
 const ProductsGrid: React.FC<ProductsGridProps> = ({ children }) => {
   return (
-    <div className='
-            ml-[0px]
-            mr-[0ppx]
-            md:ml-[90px]
-            md:mr-[90px]
-            lg:ml-[30px]
-            lg:mr-[30px]
-        '
-    >
-        <div 
-            className="
-                lg:grid-cols-4
-                md:grid-cols-2
-                grid-cols-2
-                grid">
+    <div className='mx-auto w-full max-w-[1400px] px-4 md:px-10'>
+      <div className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4'>
         {children}
-        </div>
+      </div>
     </div>
   );
 };

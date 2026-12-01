@@ -9,10 +9,10 @@ const {
 const config = {
   darkMode: ['class'],
   content: [
-    './pages/**/*.{ts,tsx,js}',
-    './components/**/*.{ts,tsx,js}',
-    './app/**/*.{ts,tsx,js}',
-    './src/**/*.{ts,tsx,js}',
+    './pages/**/*.{ts,tsx,js,jsx}',
+    './components/**/*.{ts,tsx,js,jsx}',
+    './app/**/*.{ts,tsx,js,jsx}',
+    './src/**/*.{ts,tsx,js,jsx}',
   ],
   prefix: '',
   theme: {
@@ -24,7 +24,24 @@ const config = {
       },
     },
     extend: {
+      fontFamily: {
+        heading: ['var(--font-heading)', 'serif'],
+        body: ['var(--font-body)', 'sans-serif'],
+      },
       colors: {
+        // Paleta HUMO Perfumería
+        humo: {
+          ink: '#232323',
+          black: '#000000',
+          muted: '#969696',
+          grey: '#868686',
+          line: '#e5e5e5',
+          soft: '#f8f8f8',
+          accent: '#e9514b',
+          gold: '#b08d3c',
+          'gold-dark': '#8a6d2f',
+          'gold-soft': '#f3ead3',
+        },
         teal: {
           400: "#38b2ac", // Código de color de Tailwind para teal-400
         },

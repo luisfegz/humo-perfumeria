@@ -1,131 +1,65 @@
 import React, { useState } from "react";
-import styled from "styled-components";
-import { Alert, AlertTitle, AlertDescription } from "../ui/alert"; 
-import ItemsContainer from './ItemsContainer';
-import SocialIcons from './SocialIcons';
-import {Icons} from './Menus'
+import Link from "next/link";
+import { Truck, ShieldCheck, RefreshCcw, MessageCircle } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
+import { HumoLogo } from "./Navbar";
 
-const FooterContainer = styled.footer`
-  border-top: 2px solid #3f3f46;
-  background-color: black;
-  color: white;
-  width: 100%;
-`;
+// TODO: reemplazar por los datos reales de HUMO Perfumería
+export const WHATSAPP_NUMBER = "3023639624";
+const SOCIAL = [
+  { name: "Instagram", icon: "logo-instagram", link: "#" },
+  { name: "Facebook", icon: "logo-facebook", link: "#" },
+  { name: "TikTok", icon: "logo-tiktok", link: "#" },
+];
 
-const FooterContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem 2rem;
-  width: 100%;
+const COLUMNS = [
+  {
+    title: "Sobre nosotros",
+    links: [
+      { name: "Políticas de cambios y devoluciones", href: "/politicas" },
+      { name: "Política de privacidad", href: "/politicas" },
+      { name: "Términos y condiciones", href: "/politicas" },
+    ],
+  },
+  {
+    title: "Categorías",
+    links: [
+      { name: "Ver todos", href: "/todo" },
+      { name: "Categorías", href: "/categorias" },
+      { name: "Buscar", href: "/search" },
+    ],
+  },
+  {
+    title: "Ayuda & contacto",
+    links: [
+      { name: "Escríbenos por WhatsApp", href: `https://wa.me/57${WHATSAPP_NUMBER}` },
+      { name: "Tu carrito", href: "/cart" },
+    ],
+  },
+];
 
-  @media (min-width: 768px) {
-    flex-direction: row;
-    justify-content: center; /* centramos los dos elementos */
-    padding: 1.75rem 3rem;
-    gap: 4rem; /* separación entre texto e input */
-  }
-`;
+const TRUST = [
+  { icon: MessageCircle, title: "Contáctanos", text: "Asesoría por WhatsApp" },
+  { icon: ShieldCheck, title: "Pagos seguros", text: "Compra con confianza" },
+  { icon: RefreshCcw, title: "Fáciles devoluciones", text: "Según nuestras políticas" },
+  { icon: Truck, title: "Envíos a todo el país", text: "Recíbelo en tu casa" },
+];
 
-const Title = styled.h2`
-  font-size: 1.3rem;
-  font-weight: 600;
-  text-align: center;
-  margin-bottom: 0.8rem;
-
-  @media (min-width: 768px) {
-    margin-bottom: 0;
-    text-align: right;
-  }
-`;
-
-
-const Highlight = styled.span`
-  color: #14b8a6;
-`;
-
-const InputContainer = styled.div`
-  display: flex;
-  flex-direction: column;  // <-- esta es la clave
-  width: 100%;
-  gap: 0.6rem;
-  margin-top: 1rem;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    gap: 0.6rem;
-    margin-top: 0;
-  }
-`;
-
-
-const Input = styled.input`
-  width: 100%;
-  padding: 0.6rem;
-  border-radius: 6px;
-  border: none;
-  color: #d1d5db;
-  background-color: #27272a;
-  &:focus {
-    border-color: #14b8a6;
-  }
-  @media (min-width: 768px) {
-    width: auto;
-  }
-`;
-
-const Button = styled.button`
-  width: 100%;
-  padding: 0.6rem;
-  border-radius: 6px;
-  border: none;
-  background-color: #00c7b7;
-  color: white;
-  font-weight: 600;
-
-  @media (min-width: 768px) {
-    width: auto;
-  }
-`;
-
-
-const ItemsContainerDiv = styled.div`
-  width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: -55px;
-  padding: 1.75rem 1rem;
-
-  @media (min-width: 768px) {
-    padding: 1.75rem 3rem;
-  }
-`;
-
-const DivIcons = styled.div`
-  display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 2.5rem; /* gap-10 = 40px */
-
-  text-align: center;
-  padding-top: 0.5rem;  /* pt-2 = 8px */
-  padding-bottom: 2rem; /* pb-8 = 32px */
-  color: rgb(156 163 175); /* text-gray-400 */
-  font-size: 0.875rem; /* text-sm = 14px */
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`;
-
+export function TrustRow() {
+  return (
+    <section className="border-y border-humo-line bg-white">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-10">
+        {TRUST.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="flex flex-col items-center text-center gap-2">
+            <Icon className="h-7 w-7 text-humo-ink" strokeWidth={1.2} />
+            <span className="text-[13px] font-medium uppercase tracking-wide text-humo-ink">{title}</span>
+            <span className="text-xs text-humo-muted">{text}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 const Footer = () => {
   const [userNumber, setUserNumber] = useState("");
@@ -133,10 +67,8 @@ const Footer = () => {
   const [alertMessage, setAlertMessage] = useState("");
 
   const handleInputChange = (e) => {
-    const value = e.target.value.replace(/\D/g, ""); // Permitir solo números
-    if (value.length <= 10) {
-      setUserNumber(value);
-    }
+    const value = e.target.value.replace(/\D/g, ""); // Solo números
+    if (value.length <= 10) setUserNumber(value);
   };
 
   const goToWhatsapp = () => {
@@ -146,54 +78,88 @@ const Footer = () => {
       setTimeout(() => setAlertVisible(false), 3000);
       return;
     }
-    
-    const message = `Hola, mi número es ${userNumber} y quiero recibir promociones y descuentos del club VIP.`;
-    const whatsappURL = `https://wa.me/3023639624?text=${encodeURIComponent(message)}`;
-    window.open(whatsappURL, "_blank");
+    const message = `Hola, mi número es ${userNumber} y quiero unirme al club de HUMO Perfumería para recibir promociones.`;
+    window.open(`https://wa.me/57${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
   return (
-    <footer>
-      <FooterContainer>
-        {alertVisible && (
-          <div className="fixed top-[85px] left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md sm:left-auto sm:right-4 sm:translate-x-0 sm:top-[95px]">
-            <Alert className="flex flex-col items-center gap-4 p-4 bg-[#000000] text-white rounded-lg shadow-lg border border-gray-500">
-              <AlertTitle className="font-bold text-center text-2xl w-full">¡Atención!</AlertTitle>
-              <AlertDescription className="text-center">{alertMessage}</AlertDescription>
-            </Alert>
-          </div>
-        )}
-        <FooterContent>
-          <Title>
-            <Highlight>Regístrate</Highlight> y disfruta de las promociones VIP
-          </Title>
-          <InputContainer>
-            <Input
-              type="text"
-              placeholder="Ingresa celular"
+    <footer className="w-full bg-white text-humo-ink">
+      {alertVisible && (
+        <div className="fixed top-[100px] left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md">
+          <Alert className="flex flex-col items-center gap-2 p-4 bg-white text-humo-ink rounded-[5px] shadow-lg border border-humo-line">
+            <AlertTitle className="font-heading text-lg">¡Atención!</AlertTitle>
+            <AlertDescription className="text-center text-sm">{alertMessage}</AlertDescription>
+          </Alert>
+        </div>
+      )}
+
+      {/* Newsletter / club */}
+      <section className="bg-humo-soft">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center">
+          <h2 className="humo-title">Únete al club</h2>
+          <p className="mt-3 text-sm text-humo-muted">
+            Recibe lanzamientos, ofertas y descuentos exclusivos en tu WhatsApp.
+          </p>
+          <div className="mt-6 flex w-full max-w-md flex-col gap-2 sm:flex-row">
+            <input
+              type="tel"
+              inputMode="numeric"
+              placeholder="Tu número de celular"
               value={userNumber}
               onChange={handleInputChange}
-              maxLength="10"
+              maxLength={10}
+              className="h-11 flex-1 rounded-[5px] border border-humo-line bg-white px-4 text-sm outline-none focus:border-humo-ink"
             />
-            <Button onClick={goToWhatsapp}>Accede al club VIP</Button>
-          </InputContainer>
+            <button onClick={goToWhatsapp} className="humo-btn h-11 uppercase tracking-wider">
+              Únete
+            </button>
+          </div>
+        </div>
+      </section>
 
-          
-          
-        </FooterContent>
+      {/* Columnas */}
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4 md:px-10">
+        <div className="flex flex-col items-center sm:items-start gap-4">
+          <HumoLogo className="sm:items-start" />
+          <p className="text-xs leading-relaxed text-humo-muted text-center sm:text-left">
+            Perfumes originales para hombre, mujer y unisex.
+          </p>
+          <div className="flex gap-3 text-xl">
+            {SOCIAL.map((s) => (
+              <a
+                key={s.name}
+                href={s.link}
+                aria-label={s.name}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-humo-line hover:border-humo-ink"
+              >
+                <ion-icon name={s.icon}></ion-icon>
+              </a>
+            ))}
+          </div>
+        </div>
 
-        <ItemsContainerDiv>
-            <ItemsContainer />
-        </ItemsContainerDiv>
+        {COLUMNS.map((col) => (
+          <div key={col.title} className="text-center sm:text-left">
+            <h3 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.12em]">{col.title}</h3>
+            <ul className="space-y-2.5">
+              {col.links.map((l) => (
+                <li key={l.name}>
+                  <Link href={l.href} className="text-[13px] text-humo-grey transition-colors hover:text-humo-black">
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
-        <DivIcons>
-          <span>© 2025 Beast Supply. All rights reserved.</span>
-          <span>Terms · Privacy Policy</span>
-          <SocialIcons Icons={Icons} />
-        </DivIcons>
-      </FooterContainer>
+      <div className="border-t border-humo-line py-5 text-center text-xs text-humo-muted">
+        © {new Date().getFullYear()} HUMO Perfumería. Todos los derechos reservados.
+      </div>
     </footer>
-    
   );
 };
 

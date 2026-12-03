@@ -6,6 +6,7 @@ export function CartContextProvider({ children }) {
   const ls = typeof window !== "undefined" ? window.localStorage : null;
 
   const [cartProducts, setCartProducts] = useState([]);
+  const [cartLoaded, setCartLoaded] = useState(false); // ya se leyó el carrito guardado
 
   // Aviso "añadido al carrito": lo dispara la ficha y lo muestra el Navbar
   const [cartNotice, setCartNotice] = useState({ count: 0, visible: false, item: null });
@@ -24,15 +25,17 @@ export function CartContextProvider({ children }) {
   }
 
   useEffect(() => {
-    if (cartProducts?.length > 0) {
+    // También guarda el carrito vacío: si no, lo eliminado reaparece al recargar
+    if (cartLoaded) {
       ls?.setItem("cart", JSON.stringify(cartProducts));
     }
-  }, [cartProducts]);
+  }, [cartProducts, cartLoaded]);
 
   useEffect(() => {
     if (ls && ls.getItem("cart")) {
       setCartProducts(JSON.parse(ls.getItem("cart")));
     }
+    setCartLoaded(true);
   }, []);
 
   function addProduct(id, weight, priceUnit, flavor, quantity = 1) {
@@ -83,7 +86,7 @@ export function CartContextProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ cartProducts, setCartProducts, addProduct, removeProduct, clearCart, cartNotice, notifyAdded, hideNotice }}
+      value={{ cartProducts, cartLoaded, setCartProducts, addProduct, removeProduct, clearCart, cartNotice, notifyAdded, hideNotice }}
     >
       {children}
     </CartContext.Provider>

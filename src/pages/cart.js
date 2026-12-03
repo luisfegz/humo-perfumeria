@@ -1,391 +1,327 @@
-import React, { useContext, useEffect, useState } from 'react'
-import Navbar from '../../components/global/Navbar'
-import WhatsAppIcon from '../../components/icons/WhatsAppIcon'
-import { Label } from "../../components/ui/label";
-import { Input } from "../../components/ui/input";
-import { Select } from "../../components/ui/select";
-import { cn } from '../../components/utils/cn';
-import { CartContext } from '../../components/global/CartContext';
-import CartIcon from '../../components/icons/CartIcon';
+import { useContext, useEffect, useState } from 'react';
+import Link from 'next/link';
 import axios from 'axios';
-import Table from '../../components/global/Table.js'
-import styled from "styled-components";
-import ClipLoader from "react-spinners/ClipLoader"; // Importar el spinner
+import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react';
+import ClipLoader from 'react-spinners/ClipLoader';
+import Navbar from '../../components/global/Navbar';
 import Footer from '../../components/global/Footer';
+import WhatsAppIcon from '../../components/icons/WhatsAppIcon';
+import { CartContext } from '../../components/global/CartContext';
 
-const ProductImageBox = styled.div`
-  width: 70px;
-  height: 100px;
-  padding: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  img {
-    max-width: 60px;
-    max-height: 60px;
-  }
-  @media screen and (min-width: 768px) {
-    padding: 10px;
-    width: 100px;
-    height: 100px;
-    img {
-      max-width: 80px;
-      max-height: 80px;
-    }
-  }
-`;
+// Número que recibe los pedidos
+const ORDER_WHATSAPP = '573150556113';
+const SAVED_KEY = 'humo-datos-entrega';
 
-const QuantityLabel = styled.span`
-  padding: 0 3px;
-`;
-  
+const DEPARTAMENTOS = [
+  'Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bogotá D.C.', 'Bolívar', 'Boyacá', 'Caldas', 'Caquetá', 'Casanare',
+  'Cauca', 'Cesar', 'Chocó', 'Córdoba', 'Cundinamarca', 'Guainía', 'Guaviare', 'Huila', 'La Guajira', 'Magdalena',
+  'Meta', 'Nariño', 'Norte de Santander', 'Putumayo', 'Quindío', 'Risaralda', 'San Andrés y Providencia', 'Santander',
+  'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
+];
+
+const EMPTY_FORM = {
+  email: '', nombre: '', apellidos: '', cedula: '', direccion: '', apartamento: '',
+  ciudad: '', departamento: '', codigoPostal: '', telefono: '',
+};
+
+const formatCOP = (n) =>
+  Number(n || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
+const boxClass =
+  'relative block min-w-0 rounded-[5px] border border-[#d9d9d9] bg-white px-3 pb-1.5 pt-2 transition-colors focus-within:border-humo-gold-dark focus-within:ring-1 focus-within:ring-humo-gold-dark';
+const controlClass = 'w-full scroll-mt-56 bg-transparent text-base text-humo-ink outline-none md:text-sm';
+
+function Field({ label, optional, className = '', ...props }) {
+  return (
+    <label className={`${boxClass} ${className}`}>
+      <span className="block truncate text-[11px] text-humo-grey">{label}{optional && ' (opcional)'}</span>
+      <input type="text" required={!optional} className={controlClass} {...props} />
+    </label>
+  );
+}
+
 export default function CartPage() {
-  const { cartProducts, removeProduct, addProduct, clearCart } = useContext(CartContext);
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(false); // Estado para el spinner
-  useEffect(() => {
-    if (cartProducts.length > 0 && products.length === 0) {
-      setIsLoading(true);
-      axios
-        .post("/api/cart", { ids: cartProducts })
-        .then((response) => {
-          setProducts(response.data);
-          setIsLoading(false);
-        })
-        .catch((error) => {
-          console.error("Error en la solicitud al backend:", error);
-          setIsLoading(false);
-        });
-    } else if (cartProducts.length === 0) {
-      setProducts([]);
-    }
-  }, [cartProducts, products.length]); // Dependemos solo de cartProducts para evitar la repetición de solicitudes
+  const { cartProducts, cartLoaded, setCartProducts, addProduct, removeProduct } = useContext(CartContext);
+  const [products, setProducts] = useState(null); // null = todavía no se han consultado
+  const [loadError, setLoadError] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [remember, setRemember] = useState(false);
+  const [sentUrl, setSentUrl] = useState('');
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    if (window.location.href.includes("success")) {
-      clearCart();
-    }
-  }, [clearCart]);  // Cambié el useEffect de `success` para que solo se ejecute cuando `clearCart` cambie
-    // Helper function: Añádela al inicio del archivo
+  const hasItems = cartProducts.length > 0;
 
-  function moreOfThisProduct(id, weight, priceUnit, flavor) {
-    addProduct(id, weight, priceUnit, flavor); // Lógica simplificada
-  }
-  
-  function lessOfThisProduct(id, weight, priceUnit, flavor) {
-    removeProduct(id, weight, priceUnit, flavor); // Lógica simplificada
+  function loadProducts() {
+    setLoadError(false);
+    axios
+      .post('/api/cart', { ids: cartProducts })
+      .then((res) => setProducts(res.data))
+      .catch(() => setLoadError(true));
   }
 
-  let total = 0;
-  cartProducts.forEach((cartItem) => {
-    total += cartItem.quantity * cartItem.priceUnit;
-  });
-  // Calcular el total general
-  let totalGeneral = cartProducts.reduce(
-    (sum, item) => sum + item.quantity * item.priceUnit,
-    0
-  );
+  // Se consulta una sola vez: en esta página solo cambian cantidades o se eliminan productos
+  useEffect(() => {
+    if (cartLoaded && hasItems) loadProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartLoaded]);
 
-
-  function goToWhatsapp() {
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
-    const streetAddress = document.getElementById('streetAddress').value;
-    const city = document.getElementById('city').value;
-    const postalCode = document.getElementById('postalCode').value;
-    const departamento = document.getElementById('departamento').value;
-  
-    let totalItems = 0; // Contador para el total de productos
-    let message = `Hola, me gustaría realizar un pedido con los siguientes detalles:\n\n`;
-  
-    // Procesar cada producto en el carrito
-    cartProducts.forEach((cartItem) => {
-      const product = products.find(
-        (p) =>
-          p._id === cartItem.id &&
-          p.weightAndPrices.some((w) => w.weight === cartItem.weight) &&
-          p.flavors.includes(cartItem.flavor)
-      );
-  
-      if (product) {
-        const subtotal = cartItem.quantity * cartItem.priceUnit;
-        totalItems += cartItem.quantity;
-  
-        // Construir el mensaje para el producto actual
-        message += `- ${product.title} 
-          (Tamaño: ${cartItem.weight}, Cantidad: ${cartItem.quantity}): ${subtotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n`;
+  // Datos de entrega guardados en este navegador
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY));
+      if (saved) {
+        setForm((prev) => ({ ...prev, ...saved }));
+        setRemember(true);
       }
-    });
-  
-    // Agregar el total general y los datos de contacto al mensaje
-    message += `\nCantidad total de productos: ${totalItems}\n`;
-    message += `Total de la compra: ${totalGeneral.toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}\n\n`;
-  
-    message += `Datos de contacto:\n`;
-    message += `Nombre: ${name}\n`;
-    message += `Email: ${email}\n`;
-    message += `Dirección: ${streetAddress}\n`;
-    message += `Ciudad: ${city}\n`;
-    message += `Código Postal: ${postalCode}\n`;
-    message += `Departamento: ${departamento}\n`;
-  
-    // Enviar mensaje a WhatsApp
-    const whatsappURL = `https://wa.me/573150556113?text=${encodeURIComponent(message)}`;
-    window.open(whatsappURL, '_blank');
+    } catch {}
+  }, []);
+
+  // Precio y tamaño se toman del producto actual, no de lo guardado en el navegador
+  const lines = (products ? cartProducts : []).map((item) => {
+    const product = products.find((p) => p._id === item.id);
+    const size = product?.weightAndPrices.find((w) => w.weight === item.weight);
+    return { item, product, size, subtotal: size ? size.priceUnit * item.quantity : 0 };
+  });
+  const available = lines.filter((l) => l.size);
+  const total = available.reduce((sum, l) => sum + l.subtotal, 0);
+  const units = available.reduce((sum, l) => sum + l.item.quantity, 0);
+
+  const removeLine = (item) => setCartProducts((prev) => prev.filter((p) => p !== item));
+
+  const field = (name) => ({
+    name,
+    value: form[name],
+    onChange: (e) => setForm((prev) => ({ ...prev, [name]: e.target.value })),
+  });
+  const digits = (name, max) => ({
+    ...field(name),
+    inputMode: 'numeric',
+    onChange: (e) => setForm((prev) => ({ ...prev, [name]: e.target.value.replace(/\D/g, '').slice(0, max) })),
+  });
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!available.length) return;
+
+    if (remember) {
+      const { cedula, ...safe } = form; // la cédula no se guarda en el navegador
+      localStorage.setItem(SAVED_KEY, JSON.stringify(safe));
+    } else {
+      localStorage.removeItem(SAVED_KEY);
+    }
+
+    const message = [
+      'Hola, me gustaría realizar un pedido con los siguientes detalles:',
+      '',
+      ...available.map((l) => `- ${l.product.title} (Tamaño: ${l.item.weight}, Cantidad: ${l.item.quantity}): ${formatCOP(l.subtotal)}`),
+      '',
+      `Cantidad total de productos: ${units}`,
+      `Total de la compra: ${formatCOP(total)}`,
+      '',
+      'Datos de entrega:',
+      `Nombre: ${form.nombre} ${form.apellidos}`,
+      `Cédula: ${form.cedula}`,
+      `Teléfono: ${form.telefono}`,
+      `Email: ${form.email}`,
+      `Dirección: ${form.direccion}`,
+      form.apartamento ? `Casa, apartamento, etc.: ${form.apartamento}` : null,
+      `Ciudad: ${form.ciudad}`,
+      `Departamento: ${form.departamento}`,
+      form.codigoPostal ? `Código postal: ${form.codigoPostal}` : null,
+    ].filter((line) => line !== null).join('\n');
+
+    const url = `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(message)}`;
+    setSentUrl(url);
+    window.open(url, '_blank');
   }
-  
 
-  return (
-    <>
-      <main className="flex bg-white items-center justify-center flex-col">
+  if (!cartLoaded || !hasItems) {
+    return (
+      <main className="min-h-screen bg-white text-humo-ink">
         <Navbar />
-        <section className="w-full">
-          <div className='text-humo-ink mx-auto mb-14 mt-6 grid w-full max-w-[1200px] grid-cols-1 gap-8 px-3 md:mt-10 md:grid-cols-2 md:gap-10 md:px-10'>
-            {/* Box Products */}
-            <div className='min-w-0 bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
-              <h2 className="font-heading font-semibold text-xl md:text-2xl flex text-humo-black">
-                Tu carrito
-                <CartIcon 
-                  className="mt-[6.6px] ml-2 h-[18px] sm:h-[18px] md:h-4 lg:h-5 text-humo-gold"
-                />
-              </h2>
-
-              <p className="text-sm max-w-sm mt-2 text-humo-grey">
-                Estás a un paso de tu nueva fragancia. Revisa tus perfumes, elige la cantidad y completa tu pedido. 100% originales.
-              </p>
-              <br />
-              <br />
-
-              {/* Mostrar el spinner mientras se cargan los datos */}
-              {isLoading ? (
-                <div className="flex justify-center items-center my-10">
-                  <ClipLoader color="#b08d3c" size={65} /> {/* Spinner */}
-                </div>
-              ) : (
-                <>
-                  {!cartProducts?.length && <div className='text-sm text-humo-grey'>Tu carrito está vacío. Descubre nuestras fragancias en <a href='/todo' className='text-humo-gold-dark underline underline-offset-4'>Ver todos</a>.</div>}
-                  {products?.length > 0 && (
-                    <Table>
-                      <thead>
-                        <tr>
-                          <th>Producto  <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent h-[1px] w-full" /></th>
-                          <th>Tamaño <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent h-[1px] w-full" /></th>
-                          {/*<th>Precio por Unidad</th>*/}
-                          <th>Cantidad <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent h-[1px] w-full" /></th>
-                          <th>Total <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent h-[1px] w-full" /></th>
-                        </tr>
-                      </thead>
-                      {/* Mostrar productos en la tabla */}
-                      <tbody>
-                      {products.map((product) =>
-                          product.weightAndPrices.map((weightPrice) =>
-                            product.flavors.map((flavor) => {
-                              // Encontrar el item en el carrito que coincide con el producto, peso y sabor
-                              const cartItem = cartProducts.find(
-                                (item) =>
-                                  item.id === product._id &&
-                                  item.weight === weightPrice.weight &&
-                                  item.flavor === flavor // Comparar el sabor directamente
-                              );
-
-                              // Mostrar solo si hay cantidad en el carrito
-                              if (!cartItem || cartItem.quantity <= 0) return null;
-
-                              return (
-                                <tr key={`${product._id}-${weightPrice.weight}-${flavor}`}>
-                                  <td className="text-center">
-                                    <div className="flex justify-center items-center">
-                                      <ProductImageBox>
-                                        <img src={product.images[0]} alt={product.title} />
-                                      </ProductImageBox>
-                                    </div>
-                                    {product.title}
-                                  </td>
-                                  <td>{weightPrice.weight}</td>
-                                  
-                                  <td>
-                                    <button
-                                      className="border-0 px-[3.1px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-white text-humo-ink border border-[#d9c79a] hover:bg-humo-gold-soft mx-[2px]"
-                                      onClick={() => lessOfThisProduct(product._id, weightPrice.weight, flavor)}
-                                    >
-                                      -
-                                    </button>
-                                    <QuantityLabel>{cartItem.quantity}</QuantityLabel>
-                                    <button
-                                      className="border-0 px-[1.9px] py-1.5 rounded cursor-pointer inline-flex items-center no-underline font-poppins font-medium text-sm bg-white text-humo-ink border border-[#d9c79a] hover:bg-humo-gold-soft mx-[2px]"
-                                      onClick={() => moreOfThisProduct(product._id, weightPrice.weight, weightPrice.priceUnit, flavor)}
-                                    >
-                                      +
-                                    </button>
-                                  </td>
-                                  <td>
-                                    {(cartItem.quantity * weightPrice.priceUnit).toLocaleString("es-CO", {
-                                      style: "currency",
-                                      currency: "COP",
-                                    })}
-                                  </td>
-                                </tr>
-                              );
-                            })
-                          )
-                        )}
-
-
-                        {/* Fila Total */}
-                        <tr>
-                          <td colSpan="3" className="py-6 uppercase !text-humo-gold-dark font-semibold text-xs tracking-wider">
-                            Total de la compra:
-                          </td>
-                          <td className="!font-bold !text-sm !text-humo-black">
-                            {totalGeneral.toLocaleString("es-CO", { style: "currency", currency: "COP" })}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </Table>
-                  )}
-                </>
-              )}
-
-            <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent h-[1px] w-full" />
-            </div>
-
-            {/* Box of Order Information */}
-
-            {!!cartProducts?.length && (
-              <div className='min-w-0 bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
-
-                <h2 className="font-heading font-semibold text-xl md:text-2xl text-humo-black">
-                  Bienvenido a HUMO Perfumería
-                </h2>
-
-                <p className="text-sm max-w-sm mt-2 text-humo-grey">
-                  Déjanos tus datos de contacto para realizar la entrega de tu pedido o de la persona 
-                  que recibirá tu pedido.
-                </p>
-
-                <form className="my-8" >
-
-                  <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
-
-                    <LabelInputContainer>
-                      <Label htmlFor="name" className="!text-humo-ink">Nombre y Apellido</Label>
-                      <Input id="name" placeholder="María Gómez (Ejemplo)" type="text" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                    </LabelInputContainer>
-
-                  </div>
-
-                  <LabelInputContainer className="mb-4">
-                    <Label htmlFor="email" className="!text-humo-ink">Dirección Email</Label>
-                    <Input id="email" placeholder="correo@ejemplo.com (Ejemplo)" type="email" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                  </LabelInputContainer>
-
-                  <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
-
-                    <LabelInputContainer>
-                      <Label htmlFor="streetAddress" className="!text-humo-ink">Dirección</Label>
-                      <Input id="streetAddress" placeholder="Cll 9 # 70-90 (Ejemplo)" type="text" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                    </LabelInputContainer>
-
-                    <LabelInputContainer>
-                      <Label htmlFor="city" className="!text-humo-ink">Ciudad</Label>
-                      <Input id="city" placeholder="Santiago de Cali (Ejemplo)" type="text" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                    </LabelInputContainer>
-
-                  </div>
-
-                  <LabelInputContainer  className='mb-4'>
-                      <Label htmlFor="postalCode" className="!text-humo-ink">Codigo Postal</Label>
-                      <Input id="postalCode" placeholder="760032 (Ejemplo)" type="text" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                  </LabelInputContainer>
-
-                  <LabelInputContainer className="mb-4">
-                    <Label htmlFor="streetAddress" className="!text-humo-ink">Conjunto Residencial - Bloque - Casa</Label>
-                    <Input id="streetAddress" placeholder="Naturezza, Bloque 2, Apto. 212 (Ejemplo)" type="text" className="!bg-white !text-humo-ink border border-[#e3dccb] placeholder:text-humo-muted focus-visible:!ring-humo-gold" />
-                  </LabelInputContainer>
-                  <LabelInputContainer className="mb-4">
-                    <Label htmlFor="departamento" className="!text-humo-ink">
-                      Departamento
-                    </Label>
-                    <Select 
-                      id="departamento"
-                      className="!bg-white !text-humo-ink !border !border-solid !border-[#e3dccb] focus-visible:!ring-humo-gold"
-                    >
-                      <option value="" disabled selected className="text-humo-muted bg-white">Seleccione un departamento</option>
-                      <option value="Amazonas">Amazonas</option>
-                      <option value="Antioquia">Antioquia</option>
-                      <option value="Arauca">Arauca</option>
-                      <option value="Atlántico">Atlántico</option>
-                      <option value="Bolívar">Bolívar</option>
-                      <option value="Boyacá">Boyacá</option>
-                      <option value="Caldas">Caldas</option>
-                      <option value="Caquetá">Caquetá</option>
-                      <option value="Casanare">Casanare</option>
-                      <option value="Cauca">Cauca</option>
-                      <option value="Cesar">Cesar</option>
-                      <option value="Chocó">Chocó</option>
-                      <option value="Córdoba">Córdoba</option>
-                      <option value="Cundinamarca">Cundinamarca</option>
-                      <option value="Guainía">Guainía</option>
-                      <option value="Guaviare">Guaviare</option>
-                      <option value="Huila">Huila</option>
-                      <option value="La Guajira">La Guajira</option>
-                      <option value="Magdalena">Magdalena</option>
-                      <option value="Meta">Meta</option>
-                      <option value="Nariño">Nariño</option>
-                      <option value="Norte de Santander">Norte de Santander</option>
-                      <option value="Putumayo">Putumayo</option>
-                      <option value="Quindío">Quindío</option>
-                      <option value="Risaralda">Risaralda</option>
-                      <option value="San Andrés y Providencia">San Andrés y Providencia</option>
-                      <option value="Santander">Santander</option>
-                      <option value="Sucre">Sucre</option>
-                      <option value="Tolima">Tolima</option>
-                      <option value="Valle del Cauca">Valle del Cauca</option>
-                      <option value="Vaupés">Vaupés</option>
-                      <option value="Vichada">Vichada</option>
-                    </Select>
-                  </LabelInputContainer>
-
-
-
-                  <button
-                    type='button'
-                    onClick={goToWhatsapp}
-                    className="
-                      w-full inline-flex lg:h-16 md:h-15 sm:h-14 h-12  text-xs sm:text-sm md:text-xl animate-shimmer items-center justify-center z-40
-                      rounded-lg border border-humo-gold bg-[linear-gradient(110deg,#ffffff,45%,#ecd9a0,55%,#ffffff)] 
-                      bg-[length:200%_100%] px-3.5 font-heading font-semibold tracking-wide text-humo-gold-dark transition-colors focus:outline-none 
-                      shadow-[0_4px_18px_rgba(176,141,60,0.18)] focus:ring-2 focus:ring-humo-gold focus:ring-offset-2 focus:ring-offset-white
-                    "
-                  >
-                    Realizar pedido
-                    <WhatsAppIcon className="ml-2 h-3.5 sm:h-3.8 md:h-4 lg:h-5" />
-                  </button>
-                  <p className='text-humo-muted text-xs mt-4 text-center'>Al realizar el pedido aceptas los <a href='/politicas' className='text-humo-gold-dark underline underline-offset-2'>términos y condiciones</a> del sitio web.</p>
-                  <div className="bg-gradient-to-r from-transparent via-[#d9c79a] to-transparent my-8 h-[1px] w-full" />
-                </form>
-              </div>
-            )}
-            </div>
-            
+        <section className="flex min-h-[420px] flex-col items-center justify-center px-4 py-16 text-center">
+          {cartLoaded ? (
+            <>
+              <h1 className="humo-title">Tu carrito está vacío</h1>
+              <p className="mt-3 text-sm text-humo-grey">Descubre nuestras fragancias y elige la tuya.</p>
+              <Link href="/todo" className="humo-btn mt-6">Ver perfumes</Link>
+            </>
+          ) : (
+            <ClipLoader color="#b08d3c" size={40} />
+          )}
         </section>
-        
-        
+        <Footer />
       </main>
-      <Footer />
-    </>
-  )
-};
+    );
+  }
 
-
-const LabelInputContainer = ({ children, className }) => {
   return (
-    <div className={cn("flex flex-col space-y-2 w-full", className)}>
-      {children}
-    </div>
+    <main className="min-h-screen bg-white text-humo-ink">
+      <Navbar />
+
+      <div className="grid grid-cols-1 border-b border-humo-line lg:grid-cols-[1.15fr_1fr]">
+        {/* Resumen: arriba en celular, a la derecha en computador */}
+        <section aria-labelledby="resumen" className="min-w-0 border-b border-humo-line bg-[#f5f5f5] lg:order-2 lg:border-b-0 lg:border-l">
+          <div className="mx-auto w-full max-w-[600px] px-4 py-8 lg:sticky lg:top-[174px] lg:mx-0 lg:max-w-[500px] lg:px-10 lg:py-10">
+            <h1 id="resumen" className="font-heading text-xl font-semibold text-humo-black">Tu carrito</h1>
+
+            {loadError ? (
+              <div className="py-8 text-sm">
+                <p>No pudimos cargar tus productos.</p>
+                <button type="button" onClick={loadProducts} className="humo-btn-outline mt-4">Intentar de nuevo</button>
+              </div>
+            ) : !products ? (
+              <div className="flex justify-center py-12"><ClipLoader color="#b08d3c" size={40} /></div>
+            ) : (
+              <>
+                <ul className="mt-5 space-y-5">
+                  {lines.map(({ item, product, size, subtotal }) => (
+                    <li key={`${item.id}-${item.weight}-${item.flavor}`} className="flex gap-4">
+                      <div className="relative h-16 w-16 shrink-0">
+                        <div className="h-full w-full overflow-hidden rounded-[5px] border border-humo-line bg-white">
+                          {product?.images?.[0] && <img src={product.images[0]} alt="" className="h-full w-full object-contain p-1" />}
+                        </div>
+                        <span aria-hidden="true" className="absolute -right-2 -top-2 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-humo-ink px-1 text-[11px] text-white">
+                          {item.quantity}
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex justify-between gap-3 text-sm">
+                          {product ? (
+                            <Link href={'/products/' + product._id} className="min-w-0 break-words font-medium hover:underline">{product.title}</Link>
+                          ) : (
+                            <span className="font-medium">Producto no disponible</span>
+                          )}
+                          {size && <span className="shrink-0">{formatCOP(subtotal)}</span>}
+                        </div>
+                        <p className="text-xs text-[#6b6b6b]">{item.weight}{product && !size && ' · Tamaño no disponible'}</p>
+
+                        <div className="mt-2 flex items-center gap-3">
+                          {size && (
+                            <div className="inline-flex h-9 items-center rounded-[5px] border border-[#d9d9d9] bg-white">
+                              <button
+                                type="button"
+                                aria-label={`Quitar uno de ${product.title}`}
+                                disabled={item.quantity === 1}
+                                onClick={() => removeProduct(item.id, item.weight, item.flavor)}
+                                className="flex h-full w-9 items-center justify-center disabled:opacity-30"
+                              >
+                                <Minus className="h-3.5 w-3.5" />
+                              </button>
+                              <span aria-live="polite" className="w-6 text-center text-sm">{item.quantity}</span>
+                              <button
+                                type="button"
+                                aria-label={`Agregar uno de ${product.title}`}
+                                onClick={() => addProduct(item.id, item.weight, size.priceUnit, item.flavor)}
+                                className="flex h-full w-9 items-center justify-center"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            aria-label={`Eliminar ${product?.title || 'producto'} ${item.weight}`}
+                            onClick={() => removeLine(item)}
+                            className="flex h-9 w-9 items-center justify-center text-[#6b6b6b] hover:text-humo-black"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                <dl className="mt-7 space-y-2 border-t border-[#dedede] pt-5 text-sm">
+                  <div className="flex justify-between"><dt>Subtotal · {units} {units === 1 ? 'producto' : 'productos'}</dt><dd>{formatCOP(total)}</dd></div>
+                  <div className="flex justify-between"><dt>Envío</dt><dd className="text-[#6b6b6b]">Se confirma por WhatsApp</dd></div>
+                  <div className="flex items-baseline justify-between pt-2 text-lg font-semibold text-humo-black">
+                    <dt>Total</dt>
+                    <dd><span className="mr-1.5 text-xs font-normal text-[#6b6b6b]">COP</span>{formatCOP(total)}</dd>
+                  </div>
+                </dl>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Formulario */}
+        <section className="min-w-0 lg:order-1">
+          <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[600px] px-4 py-8 lg:ml-auto lg:mr-0 lg:px-10 lg:py-10">
+            <h2 className="mb-3 text-lg font-semibold text-humo-black">Contacto</h2>
+            <Field label="Correo electrónico" type="email" autoComplete="email" {...field('email')} />
+
+            <h2 className="mb-3 mt-8 text-lg font-semibold text-humo-black">Entrega</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
+              <div className={`${boxClass} bg-humo-soft sm:col-span-6`}>
+                <span className="block text-[11px] text-humo-grey">País</span>
+                <span className="block text-base md:text-sm">Colombia</span>
+              </div>
+              <Field label="Nombre" autoComplete="given-name" className="sm:col-span-3" {...field('nombre')} />
+              <Field label="Apellidos" autoComplete="family-name" className="sm:col-span-3" {...field('apellidos')} />
+              <Field label="Cédula" autoComplete="off" className="sm:col-span-6" {...digits('cedula', 12)} />
+              <Field label="Dirección" autoComplete="address-line1" className="sm:col-span-6" {...field('direccion')} />
+              <Field label="Casa, apartamento, etc." optional autoComplete="address-line2" className="sm:col-span-6" {...field('apartamento')} />
+              <Field label="Ciudad" autoComplete="address-level2" className="sm:col-span-2" {...field('ciudad')} />
+              <label className={`${boxClass} sm:col-span-2`}>
+                <span className="block text-[11px] text-humo-grey">Departamento</span>
+                <select required autoComplete="address-level1" className={`${controlClass} appearance-none pr-5`} {...field('departamento')}>
+                  <option value="" disabled>Selecciona</option>
+                  {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+                <ChevronDown className="pointer-events-none absolute bottom-3 right-3 h-4 w-4" />
+              </label>
+              <Field label="Código postal" optional autoComplete="postal-code" className="sm:col-span-2" {...digits('codigoPostal', 6)} />
+              <Field
+                label="Teléfono (10 dígitos)"
+                type="tel"
+                autoComplete="tel-national"
+                pattern="[0-9]{10}"
+                title="Escribe los 10 dígitos de tu celular"
+                className="sm:col-span-6"
+                {...digits('telefono', 10)}
+              />
+            </div>
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-[#8a6d2f]" />
+              Guardar mis datos en este dispositivo para la próxima compra
+            </label>
+
+            <h2 className="mb-3 mt-8 text-lg font-semibold text-humo-black">Envío y pago</h2>
+            <div className="flex items-start gap-3 rounded-[5px] border border-humo-gold-dark bg-[#fbf7ec] p-4 text-sm">
+              <WhatsAppIcon className="mt-0.5 h-5 w-5 shrink-0 text-humo-gold-dark" />
+              <p>
+                <span className="block font-medium">Se coordinan por WhatsApp</span>
+                <span className="text-[#6b6b6b]">Al realizar el pedido se abre un chat con tu resumen. Ahí confirmamos el envío y la forma de pago.</span>
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              disabled={!available.length}
+              className="mt-6 inline-flex h-14 w-full animate-shimmer items-center justify-center rounded-[5px] border border-humo-gold bg-[linear-gradient(110deg,#ffffff,45%,#ecd9a0,55%,#ffffff)] bg-[length:200%_100%] px-4 font-heading text-lg font-semibold tracking-wide text-humo-gold-dark shadow-[0_4px_18px_rgba(176,141,60,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-humo-gold focus-visible:ring-offset-2 disabled:opacity-50 motion-reduce:animate-none"
+            >
+              Realizar pedido
+              <WhatsAppIcon className="ml-2.5 h-5 w-5" />
+            </button>
+
+            {sentUrl && (
+              <p role="status" className="mt-4 rounded-[5px] bg-humo-soft p-4 text-sm">
+                Envía el mensaje en WhatsApp para confirmar tu pedido. ¿No se abrió?{' '}
+                <a href={sentUrl} target="_blank" rel="noreferrer" className="font-medium text-humo-gold-dark underline underline-offset-4">Abrir WhatsApp</a>
+              </p>
+            )}
+
+            <p className="mt-4 text-center text-xs text-[#6b6b6b]">
+              Al realizar el pedido aceptas los{' '}
+              <Link href="/politicas" className="text-humo-gold-dark underline underline-offset-2">términos y condiciones</Link>.
+            </p>
+          </form>
+        </section>
+      </div>
+
+      <Footer />
+    </main>
   );
-};
+}

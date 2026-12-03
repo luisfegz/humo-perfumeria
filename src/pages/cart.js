@@ -143,10 +143,10 @@ export default function CartPage() {
     <>
       <main className="flex bg-white items-center justify-center flex-col">
         <Navbar />
-        <section className=" mt-0 inset-0">
-          <div className='text-humo-ink mb-14 grid md:grid-cols-2 mt-6 md:mt-10 gap-[32px] md:gap-10 mx-2.5 md:mx-6 w-full max-w-[1200px] px-0 md:px-4'>
+        <section className="w-full">
+          <div className='text-humo-ink mx-auto mb-14 mt-6 grid w-full max-w-[1200px] grid-cols-1 gap-8 px-3 md:mt-10 md:grid-cols-2 md:gap-10 md:px-10'>
             {/* Box Products */}
-            <div className='bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
+            <div className='min-w-0 bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
               <h2 className="font-heading font-semibold text-xl md:text-2xl flex text-humo-black">
                 Tu carrito
                 <CartIcon 
@@ -256,7 +256,7 @@ export default function CartPage() {
             {/* Box of Order Information */}
 
             {!!cartProducts?.length && (
-              <div className='bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
+              <div className='min-w-0 bg-white border border-[#ece6d8] shadow-[0_8px_30px_rgba(138,109,47,0.08)] rounded-[8.6px] p-5 md:p-7'>
 
                 <h2 className="font-heading font-semibold text-xl md:text-2xl text-humo-black">
                   Bienvenido a HUMO Perfumería

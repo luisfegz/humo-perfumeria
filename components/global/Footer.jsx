@@ -108,7 +108,7 @@ const Footer = () => {
               value={userNumber}
               onChange={handleInputChange}
               maxLength={10}
-              className="h-11 flex-1 rounded-[5px] border border-humo-line bg-white px-4 text-sm outline-none focus:border-humo-ink"
+              className="h-11 w-full shrink-0 sm:w-auto sm:flex-1 rounded-[5px] border border-humo-line bg-white px-4 text-sm outline-none focus:border-humo-ink"
             />
             <button onClick={goToWhatsapp} className="humo-btn h-11 uppercase tracking-wider">
               Únete

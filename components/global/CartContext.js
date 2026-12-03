@@ -19,7 +19,7 @@ export function CartContextProvider({ children }) {
     }
   }, []);
 
-  function addProduct(id, weight, priceUnit, flavor) {
+  function addProduct(id, weight, priceUnit, flavor, quantity = 1) {
     if (!id || !weight || !priceUnit || !flavor) {
       console.error("Faltan datos para agregar el producto al carrito.");
       return;
@@ -36,14 +36,14 @@ export function CartContextProvider({ children }) {
 
       if (existingIndex >= 0) {
         // Si ya existe, incrementar la cantidad
-        const updatedCart = [...prev];
-        updatedCart[existingIndex].quantity += 1;
-        return updatedCart;
+        return prev.map((item, i) =>
+          i === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
+        );
       } else {
         // Si no existe, agregar un nuevo producto
         return [
           ...prev,
-          { id, weight, priceUnit, flavor, quantity: 1 },
+          { id, weight, priceUnit, flavor, quantity },
         ];
       }
     });

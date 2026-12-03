@@ -1,60 +1,49 @@
 import { useState } from "react";
-import styled from "styled-components"
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-{/* Styles */}
-const Image = styled.img`
-    max-width: 100%;
-    max-height: 100%;
-`;
+// Galería de la ficha: miniaturas a la izquierda en escritorio y debajo en celular
+export default function ProductImages({ images = [], title = "" }) {
+  const [active, setActive] = useState(0);
+  const total = images.length;
+  const arrow =
+    "absolute top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-humo-line bg-white text-humo-ink transition-colors hover:border-humo-ink";
 
-const BigImage = styled.img`
-    max-width: 110%;
-    max-height: 1080px;
-    @media screen and (min-width: 768px) {
-        max-width: 90%;
-        max-height: 1080px;
-    };
-`;
-const ImageButtons = styled.div`
-    display: flex;
-    gap: 10px;
-    flex-grow: 0;
-    margin-top: 10px;
-    
-`;
-const ImageButton = styled.div`
-    border: 2px solid #ccc;
-    ${props => props.active ? `
-      border-color: #ccc;
-    ` : `
-      border-color: transparent;
-    `}
-    height: 50px;
-    padding: 0.85px;
-    cursor: pointer;
-    border-radius: 5px;
-  `;
-const BigImageWrapper = styled.div`
-    text-align: center;
-`;
+  return (
+    <div className="flex flex-col gap-3 md:flex-row-reverse md:gap-4">
+      <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-[5px] bg-humo-soft">
+        {total > 0 && (
+          <img src={images[active]} alt={title} className="h-full w-full object-contain p-6 mix-blend-multiply md:p-10" />
+        )}
+        {total > 1 && (
+          <>
+            <button type="button" aria-label="Foto anterior" onClick={() => setActive((active - 1 + total) % total)} className={`${arrow} left-3`}>
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button type="button" aria-label="Foto siguiente" onClick={() => setActive((active + 1) % total)} className={`${arrow} right-3`}>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+      </div>
 
-export default function ProductImages({images}) {
-    const [activeImage, setActiveImage] = useState(images?.[0]);
-    return (
-        <>
-            <BigImageWrapper className="flex justify-center">
-                <BigImage src={activeImage}/>
-            </BigImageWrapper>
-            <ImageButtons>
-                {images.map(image => (
-                    <ImageButton 
-                        key={image}
-                        active={image===activeImage} 
-                        onClick={() => setActiveImage(image) }>
-                        <Image src={image} alt=''/>
-                    </ImageButton>
-                ))}
-            </ImageButtons>
-        </>
-    )
+      {total > 1 && (
+        <div className="flex gap-2 overflow-x-auto md:w-16 md:shrink-0 md:flex-col md:overflow-visible">
+          {images.map((image, i) => (
+            <button
+              type="button"
+              key={image}
+              onClick={() => setActive(i)}
+              aria-label={`Ver foto ${i + 1}`}
+              aria-current={i === active}
+              className={`h-16 w-16 shrink-0 overflow-hidden rounded-[5px] border bg-humo-soft transition-colors ${
+                i === active ? "border-humo-ink" : "border-transparent hover:border-humo-line"
+              }`}
+            >
+              <img src={image} alt="" className="h-full w-full object-contain p-1 mix-blend-multiply" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

@@ -1,205 +1,234 @@
-import styled from 'styled-components';
+import { useContext, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Minus, Plus, Truck, MessageCircle, ShieldCheck, Check } from 'lucide-react';
 import Navbar from '../../../components/global/Navbar.js';
+import Footer, { TrustRow } from '../../../components/global/Footer.jsx';
+import ProductImages from '../../../components/global/ProductImages.js';
+import ProductsGrid from '../../../components/global/NewProducts/ProductsGrid';
+import ProductBox from '../../../components/global/NewProducts/ProductBox.js';
+import { CartContext } from '../../../components/global/CartContext.js';
 import { mongooseConnect } from '../../../lib/mongoose.js';
 import { Product } from '../../../models/Product.js';
-import DarkBox from '../../../components/global/DarkBox.js';
-import ProductImages from '../../../components/global/ProductImages.js';
-import CartIcon from "../../../components/icons/CartIcon";
-import { useContext, useState } from 'react';
-import { CartContext } from '../../../components/global/CartContext.js';
-import { Select } from "../../../components/ui/select";
-import { Label } from "../../../components/ui/label";
-import { Alert, AlertDescription, AlertTitle } from "../../../components/ui/alert";
-import { cn } from '../../../components/utils/cn';
-import Footer from "../../../components/global/Footer.jsx";
+import { Category } from '../../../models/Category.js';
 
-// Styled Components
-const ColWrapper = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  @media screen and (min-width: 768px) {
-    grid-template-columns: 0.85fr 1.5fr;
-  }
-  gap: 40px;
-  margin-top: 20px;
-`;
-const PriceRow = styled.div`
-    display: block;
-    gap: 20px;
-    align-items: center;
-`;
+const formatCOP = (n) =>
+  Number(n || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
-export default function ProductPage({ product }) {
-    const { addProduct } = useContext(CartContext);
-    const [alertVisible, setAlertVisible] = useState(false);
-    const [alertMessage, setAlertMessage] = useState("s");
-    // Evitar errores si no hay opciones de peso y precio
-    const defaultWeight = product.weightAndPrices?.[0]?.weight || "Sin peso";
-    const defaultPrice = product.weightAndPrices?.[0]?.priceUnit || 0;
-    const [selectedWeight, setSelectedWeight] = useState(defaultWeight); 
-    const [selectedPrice, setSelectedPrice] = useState(defaultPrice); 
-    // Default al primer sabor
-    const [selectedFlavor, setSelectedFlavor] = useState(product.flavors[0] || 'Sin sabor'); // Default al primer sabor
-    const handleFlavorChange = (e) => {
-        setSelectedFlavor(e.target.value);
-    };
-    // Formatear el precio
-    const formattedPrice = selectedPrice.toLocaleString('es-CO');
-    const handleWeightChange = (event) => {
-        const weight = event.target.value;
-        setSelectedWeight(weight);
-        // Actualizar el precio basado en el peso seleccionado
-        const selectedOption = product.weightAndPrices.find(option => option.weight === weight);
-        if (selectedOption) {
-            setSelectedPrice(selectedOption.priceUnit);
-        } else {
-            setSelectedPrice(0); // Fallback en caso de error
-        }
-    };
-    const handleAddToCart = () => {
-        // Encontrar la opción seleccionada según el peso
-        const selectedOption = product.weightAndPrices.find(option => option.weight === selectedWeight);
-    
-        if (selectedOption) {
-            // Mantener la lógica original de agregar al carrito
-            addProduct(product._id, selectedWeight, selectedOption.priceUnit, selectedFlavor);
-    
-            // Mostrar la alerta
-            setAlertMessage(`¡${product.title} ha sido añadido al carrito!`);
-            setAlertVisible(true);
-    
-            // Asegurarse de que la alerta desaparezca después de 10 segundos
-            setTimeout(() => {
-                setAlertVisible(false);
-            }, 3500);
-        }
-    };
+const INFO = [
+  { icon: ShieldCheck, title: 'Fragancias 100% originales', text: 'En frasco completo o en decant.' },
+  { icon: Truck, title: 'Envíos a todo Colombia', text: 'Coordinamos la entrega contigo.' },
+  { icon: MessageCircle, title: 'Pedido por WhatsApp', text: 'Confirmas tu compra hablando con nosotros.' },
+];
 
-    return (
-        <>
-            <Navbar />
-            <section className='font-sans h-screen bg-[#000000] text-white'>
-                <div className='h-[20px] bg-[#000000]' />
-                <div className='mx-6 md:mx-24'>
-                    {/* Contenedor de la alerta */}
-                    {alertVisible && (
-                        <div className="fixed top-[85px] left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-md sm:left-auto sm:right-4 sm:translate-x-0 sm:top-[95px]">
-                            <Alert className="flex flex-col items-center gap-4 p-4 bg-[#000000] text-white rounded-lg shadow-lg border border-gray-500">
-                                <AlertTitle className="font-bold text-center text-2xl w-full">¡Genial!</AlertTitle>
-                                <AlertDescription className="text-center">
-                                    {alertMessage}
-                                </AlertDescription>
-                            </Alert>
-                        </div>
-                    
-                    )}
+const FAQ = [
+  {
+    q: '¿Qué es un decant?',
+    a: 'Es una porción del perfume original, pasada a un envase pequeño con atomizador. Sirve para probar la fragancia o llevarla contigo sin comprar el frasco completo.',
+  },
+  {
+    q: '¿Cómo hago mi pedido?',
+    a: 'Elige el tamaño, añádelo al carrito y completa tus datos de entrega. Al finalizar se abre WhatsApp con el resumen de tu pedido para confirmarlo.',
+  },
+];
 
-                    <ColWrapper>
-                        <DarkBox>
-                            <ProductImages images={product.images} />
-                        </DarkBox>
-                        <div>
-                            <div className='text-xl font-bold mb-4'>{product.title}</div>
-                            
-                            <PriceRow>
-                                <div className='text-2xl font-semibold text-center mb-3 sm:text-2xl mt-3 text-neutral-200'>
-                                    {formattedPrice} COP
-                                </div>
-                            </PriceRow>
-                            <div className='border-s-black mb-5 '>
-                                {/* Selector para pesos */}
-                                <LabelInputContainer>
-                                    <Label htmlFor="weight-select" className="block mb-2">Selecciona un tamaño:</Label>
-                                    <Select
-                                        id="weight-select"
-                                        value={selectedWeight}
-                                        onChange={handleWeightChange}
-                                          className="
-                                                w-full
-                                                h-12 sm:h-10
-                                                px-3
-                                                text-base sm:text-sm
-                                                leading-normal
-                                                rounded-md
-                                                box-border
-                                            "
-                                    >
-                                        {product.weightAndPrices?.map(option => (
-                                            <option className="text-sm" key={option.weight} value={option.weight}>
-                                                {option.weight}
-                                            </option>
-                                        )) || <option>Sin opciones disponibles</option>}
-                                    </Select>
-                                    <br />
-                                    {/* <Label htmlFor="weight-select" className="block mb-2">Selecciona un sabor:</Label>
-                                    
-                                    <Select
-                                        id="flavor-select"
-                                        value={selectedFlavor}
-                                        onChange={handleFlavorChange}
-                                        className=""
-                                    >
-                                        {product.flavors?.map(flavor => (
-                                        <option key={flavor} value={flavor}>
-                                            {flavor}
-                                        </option>
-                                        )) || <option>Sin opciones disponibles</option>}
-                                    </Select> */}
-                                    <br />
-                                </LabelInputContainer>
-                                    
-                                    
-                                {/* Botón de agregar al carrito */}
-                                <button
-                                    onClick={handleAddToCart}
-                                    className="
-                                            mt-3 w-full inline-flex lg:h-14 md:h-15 sm:h-14 h-12 md:text-xl text-base animate-shimmer items-center justify-center z-40
-                                            rounded-md border border-zinc-800 bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] 
-                                            bg-[length:200%_100%] px-3.5 font-normal md:font-medium text-slate-100 transition-colors focus:outline-none 
-                                            focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50
-                                        "
-                                >
-                                    + Agregar al Carrito
-                                    <CartIcon className="ml-[5px] h-[16px] md:h-4 lg:h-5" />
-                                </button>
+export default function ProductPage({ product, categoryName, related }) {
+  // key: al pasar de un perfume a otro se reinician foto, tamaño y cantidad
+  return <ProductView key={product._id} product={product} categoryName={categoryName} related={related} />;
+}
 
-                            </div>
-                            
-                        </div>
-                        <div className='text-xl font-bold mb-0'>Descripción {product.title}</div>
-                        <div className='text-md'>{product.description}</div>
-                    </ColWrapper>
-                    
+function ProductView({ product, categoryName, related }) {
+  const { addProduct } = useContext(CartContext);
+  const sizes = product.weightAndPrices || [];
+  const [selected, setSelected] = useState(sizes[0] || null);
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // El carrito exige un "flavor" (campo heredado): se envía el que ya tiene el producto
+  const flavor = product.flavors?.[0] || 'Sin sabor';
+  const brand = product.properties?.Marca;
+
+  const details = [
+    ...Object.entries(product.properties || {}),
+    ['Categoría', categoryName],
+    ['Tamaños', sizes.map((s) => s.weight).join(' · ')],
+  ].filter(([, value]) => value);
+
+  const handleAddToCart = () => {
+    if (!selected) return;
+    addProduct(product._id, selected.weight, selected.priceUnit, flavor, quantity);
+    setAdded(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAdded(false), 3500);
+  };
+
+  return (
+    <main className="min-h-screen bg-white text-humo-ink">
+      <Navbar />
+
+      {added && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-[5px] border border-humo-line bg-white p-4 text-sm shadow-lg">
+          <Check className="h-5 w-5 shrink-0 text-humo-gold-dark" />
+          <span className="flex-1">{product.title} se añadió al carrito.</span>
+          <Link href="/cart" className="shrink-0 font-medium text-humo-gold-dark underline underline-offset-4">Ver carrito</Link>
+        </div>
+      )}
+
+      <div className="mx-auto max-w-[1400px] px-4 md:px-10">
+        <nav aria-label="Ruta" className="py-5 text-xs text-humo-grey">
+          <Link href="/" className="hover:text-humo-black">Inicio</Link>
+          <span className="mx-2">/</span>
+          <Link href="/todo" className="hover:text-humo-black">Productos</Link>
+          <span className="mx-2">/</span>
+          <span className="text-humo-ink">{product.title}</span>
+        </nav>
+
+        <section className="grid grid-cols-1 gap-8 pb-14 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
+          <div className="min-w-0">
+            <ProductImages images={product.images} title={product.title} />
+          </div>
+
+          <div className="min-w-0">
+            {brand && <p className="text-xs uppercase tracking-[0.2em] text-humo-grey">{brand}</p>}
+            <h1 className="mt-2 font-heading text-2xl font-semibold text-humo-black md:text-[32px] md:leading-tight">{product.title}</h1>
+            {categoryName && (
+              <span className="mt-3 inline-block rounded-full bg-humo-gold-soft px-3 py-1 text-xs text-humo-ink">{categoryName}</span>
+            )}
+            <p className="mt-4 text-2xl font-semibold text-humo-black">{formatCOP(selected ? selected.priceUnit : product.price)}</p>
+
+            {sizes.length > 0 && (
+              <fieldset className="mt-6">
+                <legend className="mb-2 text-sm">Tamaño: <span className="font-medium">{selected?.weight}</span></legend>
+                <div className="grid grid-cols-3 gap-2 md:gap-3">
+                  {sizes.map((size) => {
+                    const isActive = size.weight === selected?.weight;
+                    return (
+                      <button
+                        type="button"
+                        key={size.weight}
+                        aria-pressed={isActive}
+                        onClick={() => setSelected(size)}
+                        className={`flex flex-col items-center rounded-[5px] border bg-white px-1.5 py-3 text-center transition-colors ${
+                          isActive ? 'border-humo-ink ring-1 ring-humo-ink' : 'border-humo-line hover:border-humo-grey'
+                        }`}
+                      >
+                        {product.images?.[0] && <img src={product.images[0]} alt="" className="mb-2 h-12 w-12 object-contain" />}
+                        <span className="text-xs">{size.weight}</span>
+                        <span className="mt-1 text-[13px] font-semibold text-humo-black">{formatCOP(size.priceUnit)}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-            </section>
-            {/* It is suppose to modify description text size to change h value above */}
-            <div className='h-[600px] bg-[#000000]'/>
-            <Footer />
-        </>
-    );
+              </fieldset>
+            )}
+
+            <div className="mt-6">
+              <span className="mb-2 block text-sm">Cantidad:</span>
+              <div className="inline-flex h-11 items-center rounded-[5px] border border-humo-line">
+                <button type="button" aria-label="Quitar uno" disabled={quantity === 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-full w-11 items-center justify-center disabled:opacity-30">
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span aria-live="polite" className="w-8 text-center text-sm">{quantity}</span>
+                <button type="button" aria-label="Agregar uno" onClick={() => setQuantity((q) => q + 1)} className="flex h-full w-11 items-center justify-center">
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <button type="button" onClick={handleAddToCart} disabled={!selected} className="humo-btn mt-5 h-12 w-full font-medium disabled:opacity-40">
+              Añadir al carrito
+            </button>
+
+            <ul className="mt-6 divide-y divide-humo-line rounded-[5px] border border-humo-line">
+              {INFO.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex items-center gap-3 p-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-humo-gold-soft text-humo-gold-dark">
+                    <Icon className="h-5 w-5" strokeWidth={1.5} />
+                  </span>
+                  <span className="text-sm">
+                    <span className="block font-medium">{title}</span>
+                    <span className="text-xs text-humo-grey">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 border-t border-humo-line">
+              {FAQ.map(({ q, a }) => (
+                <details key={q} className="group border-b border-humo-line">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-sm [&::-webkit-details-marker]:hidden">
+                    {q}
+                    <Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="pb-4 text-sm leading-relaxed text-humo-grey">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-[1100px] pb-16">
+          <h2 className="border-b border-humo-line pb-4 font-heading text-xl uppercase text-humo-black md:text-[25px]">Descripción olfativa</h2>
+          <div className="grid grid-cols-1 gap-10 pt-8 md:grid-cols-2 md:gap-16">
+            <div className="min-w-0">
+              <h3 className="mb-4 font-heading text-base text-humo-black">Descripción</h3>
+              <p className="whitespace-pre-line break-words text-sm leading-relaxed text-[#555555]">{product.description}</p>
+            </div>
+            <div className="min-w-0">
+              <h3 className="mb-4 font-heading text-base text-humo-black">Acerca del perfume</h3>
+              <dl className="border-t border-humo-line">
+                {details.map(([name, value]) => (
+                  <div key={name} className="grid grid-cols-[110px_1fr] gap-4 border-b border-humo-line py-3 text-sm">
+                    <dt className="font-medium">{name}</dt>
+                    <dd className="break-words text-[#555555]">{Array.isArray(value) ? value.join(', ') : String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <TrustRow />
+
+      {related.length > 0 && (
+        <section className="py-14">
+          <h2 className="humo-title mb-8">Te podría interesar</h2>
+          <ProductsGrid>
+            {related.map((p) => <ProductBox key={p._id} {...p} />)}
+          </ProductsGrid>
+        </section>
+      )}
+
+      <Footer />
+    </main>
+  );
 }
 
 export async function getServerSideProps(context) {
-    await mongooseConnect();
-    const { id } = context.query;
+  await mongooseConnect();
+  const { id } = context.query;
 
-    // Validar si existe el producto
-    const product = await Product.findById(id);
-    if (!product) {
-        return { notFound: true };
-    }
+  // Validar si existe el producto
+  const product = await Product.findById(id);
+  if (!product) {
+    return { notFound: true };
+  }
 
-    return {
-        props: {
-            product: JSON.parse(JSON.stringify(product)),
-        }
-    };
+  const [category, related] = await Promise.all([
+    product.category ? Category.findById(product.category) : null,
+    product.category
+      ? Product.find({ category: product.category, _id: { $ne: product._id } }, null, { sort: { _id: -1 }, limit: 4 })
+      : [],
+  ]);
+
+  return {
+    props: {
+      product: JSON.parse(JSON.stringify(product)),
+      categoryName: category?.name || null,
+      related: JSON.parse(JSON.stringify(related)),
+    },
+  };
 }
-
-const LabelInputContainer = ({ children, className }) => {
-  return (
-    <div className={cn("flex flex-col space-y-2 w-full", className)}>
-      {children}
-    </div>
-  );
-};

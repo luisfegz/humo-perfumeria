@@ -89,6 +89,10 @@ const config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
+        "cart-bump": {
+          "0%, 100%": { transform: "scale(1)" },
+          "40%": { transform: "scale(1.6)", backgroundColor: "#8a6d2f" },
+        },
         "line-shadow": {
           "0%": { "background-position": "0 0" },
           "100%": { "background-position": "100% -100%" },
@@ -167,6 +171,7 @@ const config = {
         },
       },
       animation: {
+        "cart-bump": "cart-bump 0.5s ease-out",
         grid: "grid 15s linear infinite",
         "line-shadow": "line-shadow 15s linear infinite",
         shimmer: "shimmer 2s linear infinite",

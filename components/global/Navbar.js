@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Search, ShoppingBag, Menu, X } from 'lucide-react';
+import { Check, Search, ShoppingBag, Menu, X } from 'lucide-react';
 import { CartContext } from './CartContext';
 
 // Menú principal (rutas existentes del proyecto)
@@ -46,8 +46,53 @@ function AnnouncementBar() {
   );
 }
 
+// Aviso al añadir un producto. Cuelga del borde inferior del header, así nunca lo tapa
+function CartNotice() {
+  const { cartNotice, hideNotice } = useContext(CartContext);
+  const { pathname } = useRouter();
+  const { item } = cartNotice;
+  const visible = cartNotice.visible && pathname !== '/cart';
+
+  return (
+    <div className='pointer-events-none absolute inset-x-0 top-full'>
+      <div className='mx-auto flex max-w-[1400px] justify-end px-4 pt-3 md:px-10'>
+        <div
+          role='status'
+          className={`w-full rounded-[5px] border border-humo-line bg-white p-4 shadow-lg transition-all duration-300 ease-out motion-reduce:transition-none sm:w-[360px] ${
+            visible ? 'pointer-events-auto visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0'
+          }`}
+        >
+          {item && (
+            <>
+              <div className='flex items-center gap-2 text-sm font-medium text-humo-ink'>
+                <span className='flex h-5 w-5 items-center justify-center rounded-full bg-humo-gold-dark text-white'>
+                  <Check className='h-3 w-3' strokeWidth={3} />
+                </span>
+                <span className='flex-1'>Añadido al carrito</span>
+                <button type='button' onClick={hideNotice} aria-label='Cerrar aviso' className='text-humo-grey hover:text-humo-black'>
+                  <X className='h-4 w-4' />
+                </button>
+              </div>
+              <div className='mt-3 flex items-center gap-3'>
+                {item.image && (
+                  <img src={item.image} alt='' className='h-14 w-14 shrink-0 rounded-[5px] bg-humo-soft object-contain p-1' />
+                )}
+                <div className='min-w-0 flex-1 text-sm'>
+                  <p className='truncate text-humo-black'>{item.title}</p>
+                  <p className='text-xs text-humo-grey'>{item.weight} · Cantidad: {item.quantity}</p>
+                </div>
+                <Link href='/cart' className='humo-btn shrink-0 !px-3 !py-2 text-xs'>Ver carrito</Link>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const Navbar = () => {
-  const { cartProducts } = useContext(CartContext);
+  const { cartProducts, cartNotice } = useContext(CartContext);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useRouter();
 
@@ -84,7 +129,13 @@ const Navbar = () => {
             </Link>
             <Link href='/cart' aria-label='Carrito' className='relative inline-flex text-humo-ink hover:opacity-70'>
               <ShoppingBag className='h-6 w-6' strokeWidth={1.5} />
-              <span className='absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-humo-ink px-1 text-[10px] text-white'>
+              {/* key: reinicia el salto del contador cada vez que se añade algo */}
+              <span
+                key={cartNotice.count}
+                className={`absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-humo-ink px-1 text-[10px] text-white ${
+                  cartNotice.visible ? 'animate-cart-bump motion-reduce:animate-none' : ''
+                }`}
+              >
                 {totalProductCount}
               </span>
             </Link>
@@ -128,6 +179,8 @@ const Navbar = () => {
           </ul>
         </nav>
       )}
+
+      <CartNotice />
     </header>
   );
 };

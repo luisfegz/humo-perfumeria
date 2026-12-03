@@ -1,6 +1,6 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useState } from 'react';
 import Link from 'next/link';
-import { Minus, Plus, Truck, MessageCircle, ShieldCheck, Check } from 'lucide-react';
+import { Minus, Plus, Truck, MessageCircle, ShieldCheck } from 'lucide-react';
 import Navbar from '../../../components/global/Navbar.js';
 import Footer, { TrustRow } from '../../../components/global/Footer.jsx';
 import ProductImages from '../../../components/global/ProductImages.js';
@@ -37,14 +37,10 @@ export default function ProductPage({ product, categoryName, related }) {
 }
 
 function ProductView({ product, categoryName, related }) {
-  const { addProduct } = useContext(CartContext);
+  const { addProduct, notifyAdded } = useContext(CartContext);
   const sizes = product.weightAndPrices || [];
   const [selected, setSelected] = useState(sizes[0] || null);
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  const timer = useRef(null);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   // El carrito exige un "flavor" (campo heredado): se envía el que ya tiene el producto
   const flavor = product.flavors?.[0] || 'Sin sabor';
@@ -59,22 +55,12 @@ function ProductView({ product, categoryName, related }) {
   const handleAddToCart = () => {
     if (!selected) return;
     addProduct(product._id, selected.weight, selected.priceUnit, flavor, quantity);
-    setAdded(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setAdded(false), 3500);
+    notifyAdded({ title: product.title, image: product.images?.[0], weight: selected.weight, quantity });
   };
 
   return (
     <main className="min-h-screen bg-white text-humo-ink">
       <Navbar />
-
-      {added && (
-        <div role="status" className="fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-[5px] border border-humo-line bg-white p-4 text-sm shadow-lg">
-          <Check className="h-5 w-5 shrink-0 text-humo-gold-dark" />
-          <span className="flex-1">{product.title} se añadió al carrito.</span>
-          <Link href="/cart" className="shrink-0 font-medium text-humo-gold-dark underline underline-offset-4">Ver carrito</Link>
-        </div>
-      )}
 
       <div className="mx-auto max-w-[1400px] px-4 md:px-10">
         <nav aria-label="Ruta" className="py-5 text-xs text-humo-grey">

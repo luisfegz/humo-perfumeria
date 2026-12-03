@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 
 export const CartContext = createContext({});
 
@@ -6,6 +6,22 @@ export function CartContextProvider({ children }) {
   const ls = typeof window !== "undefined" ? window.localStorage : null;
 
   const [cartProducts, setCartProducts] = useState([]);
+
+  // Aviso "añadido al carrito": lo dispara la ficha y lo muestra el Navbar
+  const [cartNotice, setCartNotice] = useState({ count: 0, visible: false, item: null });
+  const noticeTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  function notifyAdded(item) {
+    clearTimeout(noticeTimer.current);
+    setCartNotice((prev) => ({ count: prev.count + 1, visible: true, item }));
+    noticeTimer.current = setTimeout(hideNotice, 3500);
+  }
+
+  function hideNotice() {
+    setCartNotice((prev) => ({ ...prev, visible: false }));
+  }
 
   useEffect(() => {
     if (cartProducts?.length > 0) {
@@ -67,7 +83,7 @@ export function CartContextProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ cartProducts, setCartProducts, addProduct, removeProduct, clearCart }}
+      value={{ cartProducts, setCartProducts, addProduct, removeProduct, clearCart, cartNotice, notifyAdded, hideNotice }}
     >
       {children}
     </CartContext.Provider>

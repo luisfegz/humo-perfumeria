@@ -10,6 +10,8 @@ import Footer from '../../components/global/Footer.jsx';
 const STORE = {
   nombreComercial: 'HUMO Perfumería',
   razonSocial: 'Luis Felipe Peñuela',
+  direccion: 'Calle 31 # 7-35, Cali, Colombia',
+  correo: 'humoperfumeria.co@gmail.com',
   whatsapp: '+57 315 055 6113',
   horario: 'Lunes a domingo, de 8:00 a. m. a 9:00 p. m.',
 };
@@ -101,6 +103,8 @@ export default function PoliticasPage() {
               {[
                 ['Nombre comercial', STORE.nombreComercial],
                 ['Titular', STORE.razonSocial],
+                ['Dirección', STORE.direccion],
+                ['Correo electrónico', STORE.correo],
                 ['WhatsApp', STORE.whatsapp],
                 ['Horario de atención', STORE.horario],
               ].map(([k, v]) => (
@@ -122,7 +126,7 @@ export default function PoliticasPage() {
               <li>La información que nos das debe ser veraz y completa; la usamos para facturar y entregar tu pedido.</li>
               <li>Las fotos son de referencia. El tamaño, la presentación y el precio vigentes son los de la ficha del producto.</li>
               <li>La disponibilidad puede cambiar. Si un producto se agota después de tu pedido, te ofreceremos otra opción o la devolución total de lo pagado.</li>
-              <li>Las conversaciones y mensajes de datos por WhatsApp tienen validez como prueba de la compra (Ley 527 de 1999).</li>
+              <li>Las conversaciones y mensajes de datos por WhatsApp o correo electrónico tienen validez como prueba de la compra (Ley 527 de 1999).</li>
               <li>Podemos actualizar estas políticas; aplica la versión vigente al momento de tu compra.</li>
             </ul>
           </S>
@@ -192,7 +196,7 @@ export default function PoliticasPage() {
               <li>Tienes dudas sobre la originalidad del producto.</li>
             </ul>
             <p>
-              Para hacerla efectiva, escríbenos por WhatsApp con tu número de pedido, fotos o video del producto y del empaque.
+              Para hacerla efectiva, escríbenos por WhatsApp o al correo <a href={`mailto:${STORE.correo}`} className="text-humo-gold-dark underline underline-offset-2">{STORE.correo}</a> con tu número de pedido, fotos o video del producto y del empaque.
               Responderemos dentro de los quince (15) días hábiles que prevé la ley y, según el caso, repararemos (por ejemplo, el
               atomizador), cambiaremos el producto o devolveremos el dinero. Si la garantía procede, nosotros asumimos el envío.
             </p>
@@ -230,7 +234,7 @@ export default function PoliticasPage() {
             </ul>
             <p><strong>Tus derechos:</strong> conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; ser informado del uso que les damos; revocar la autorización o pedir que los suprimamos; y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
             <p>
-              Para ejercerlos escríbenos al WhatsApp {STORE.whatsapp}. Atendemos las consultas en un máximo de diez
+              Para ejercerlos escríbenos al correo <a href={`mailto:${STORE.correo}`} className="text-humo-gold-dark underline underline-offset-2">{STORE.correo}</a> o al WhatsApp {STORE.whatsapp}. Atendemos las consultas en un máximo de diez
               (10) días hábiles y los reclamos en un máximo de quince (15) días hábiles.
             </p>
             <p>
@@ -250,7 +254,7 @@ export default function PoliticasPage() {
 
           <S id="pqr">
             <p>
-              Puedes presentar peticiones, quejas o reclamos por WhatsApp ({STORE.whatsapp}),
+              Puedes presentar peticiones, quejas o reclamos por WhatsApp ({STORE.whatsapp}) o al correo <a href={`mailto:${STORE.correo}`} className="text-humo-gold-dark underline underline-offset-2">{STORE.correo}</a>,
               indicando tu nombre, cédula, número de pedido y la descripción de la situación. Responderemos dentro de los quince (15)
               días hábiles siguientes.
             </p>

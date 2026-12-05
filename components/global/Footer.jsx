@@ -6,6 +6,8 @@ import { HumoLogo } from "./Navbar";
 
 // TODO: reemplazar por los datos reales de HUMO Perfumería
 export const WHATSAPP_NUMBER = "3023639624";
+export const STORE_EMAIL = "humoperfumeria.co@gmail.com";
+export const STORE_ADDRESS = "Calle 31 # 7-35, Cali, Colombia";
 const SOCIAL = [
   { name: "Instagram", icon: "logo-instagram", link: "#" },
   { name: "Facebook", icon: "logo-facebook", link: "#" },
@@ -33,6 +35,8 @@ const COLUMNS = [
     title: "Ayuda & contacto",
     links: [
       { name: "Escríbenos por WhatsApp", href: `https://wa.me/57${WHATSAPP_NUMBER}` },
+      { name: STORE_EMAIL, href: `mailto:${STORE_EMAIL}` },
+      { name: STORE_ADDRESS }, // solo texto
       { name: "Tu carrito", href: "/cart" },
     ],
   },
@@ -145,10 +149,16 @@ const Footer = () => {
             <h3 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.12em]">{col.title}</h3>
             <ul className="space-y-2.5">
               {col.links.map((l) => (
-                <li key={l.name}>
-                  <Link href={l.href} className="text-[13px] text-humo-grey transition-colors hover:text-humo-black">
-                    {l.name}
-                  </Link>
+                <li key={l.name} className="break-words text-[13px] text-humo-grey">
+                  {!l.href ? (
+                    l.name
+                  ) : l.href.startsWith("/") ? (
+                    <Link href={l.href} className="transition-colors hover:text-humo-black">{l.name}</Link>
+                  ) : (
+                    <a href={l.href} className="transition-colors hover:text-humo-black" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
+                      {l.name}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

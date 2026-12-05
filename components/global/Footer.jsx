@@ -4,8 +4,8 @@ import { Truck, ShieldCheck, RefreshCcw, MessageCircle } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 import { HumoLogo } from "./Navbar";
 
-// TODO: reemplazar por los datos reales de HUMO Perfumería
-export const WHATSAPP_NUMBER = "3023639624";
+// Datos de contacto de HUMO Perfumería
+export const WHATSAPP_NUMBER = "3150556113";
 export const STORE_EMAIL = "humoperfumeria.co@gmail.com";
 export const STORE_ADDRESS = "Calle 31 # 7-35, Cali, Colombia";
 const SOCIAL = [

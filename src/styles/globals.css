@@ -87,3 +87,45 @@
     @apply inline-flex items-center justify-center rounded-[5px] border border-[#727272] bg-white px-5 py-2.5 text-sm text-humo-ink transition-colors duration-200 hover:border-humo-ink hover:bg-humo-ink hover:text-white;
   }
 }
+/* Slider doble de precio (Buscar): dos range superpuestos, solo los "thumbs" reciben clics */
+.humo-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.humo-range::-webkit-slider-runnable-track {
+  height: 16px;
+  background: transparent;
+}
+.humo-range::-moz-range-track {
+  background: transparent;
+}
+.humo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid #232323;
+  background: #ffffff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.humo-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid #232323;
+  background: #ffffff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.humo-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #ecd9a0;
+}

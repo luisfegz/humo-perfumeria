@@ -16,9 +16,9 @@ const COLUMNS = [
   {
     title: "Sobre nosotros",
     links: [
-      { name: "Políticas de cambios y devoluciones", href: "/politicas" },
-      { name: "Política de privacidad", href: "/politicas" },
-      { name: "Términos y condiciones", href: "/politicas" },
+      { name: "Cambios, garantías y devoluciones", href: "/politicas#garantias" },
+      { name: "Tratamiento de datos personales", href: "/politicas#datos-personales" },
+      { name: "Términos y condiciones", href: "/politicas#terminos" },
     ],
   },
   {

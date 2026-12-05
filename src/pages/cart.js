@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
-import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react';
+import { Banknote, ChevronDown, Landmark, Minus, Plus, Trash2 } from 'lucide-react';
 import ClipLoader from 'react-spinners/ClipLoader';
 import Navbar from '../../components/global/Navbar';
 import Footer from '../../components/global/Footer';
@@ -19,6 +19,57 @@ const DEPARTAMENTOS = [
   'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
 ];
 
+// Opciones del checkout: se pueden editar o agregar aquí.
+// Envío: `price` es el texto de la derecha; `oldPrice` (opcional) sale tachado encima.
+const SHIPPING_METHODS = [
+  {
+    id: 'domicilio',
+    label: 'Envío a domicilio',
+    price: 'Se confirma por WhatsApp',
+    oldPrice: null,
+  },
+];
+
+// Emblemas de tarjeta (dibujados aquí, sin imágenes externas)
+function CardBadges() {
+  const box = 'flex h-5 w-8 items-center justify-center rounded-[3px] border';
+  return (
+    <span className="flex shrink-0 gap-1" aria-hidden="true">
+      <span className={`${box} border-[#1a1f71] bg-[#1a1f71] text-[8px] font-extrabold italic tracking-tight text-white`}>VISA</span>
+      <span className={`${box} border-[#d9d9d9] bg-white`}>
+        <svg viewBox="0 0 24 16" className="h-3.5 w-5">
+          <circle cx="9" cy="8" r="6" fill="#eb001b" />
+          <circle cx="15" cy="8" r="6" fill="#f79e1b" fillOpacity="0.9" />
+        </svg>
+      </span>
+      <span className={`${box} border-[#2e77bc] bg-[#2e77bc] text-[7px] font-bold tracking-tight text-white`}>AMEX</span>
+    </span>
+  );
+}
+
+const PAYMENT_METHODS = [
+  {
+    id: 'transferencia',
+    label: 'Transferencia bancaria',
+    detail: 'Al confirmar tu pedido por WhatsApp te enviamos los datos de la cuenta para hacer la transferencia.',
+    icon: Landmark,
+  },
+  {
+    id: 'contraentrega',
+    label: 'Efectivo contra entrega',
+    detail: 'Pagas en efectivo cuando recibes tu pedido. Te confirmamos por WhatsApp si está disponible en tu ciudad.',
+    icon: Banknote,
+  },
+  {
+    // Visible pero bloqueada hasta tener pasarela de pago
+    id: 'tarjeta',
+    label: 'Tarjeta de crédito',
+    note: 'Próximamente',
+    badges: CardBadges,
+    disabled: true,
+  },
+];
+
 const EMPTY_FORM = {
   email: '', nombre: '', apellidos: '', cedula: '', direccion: '', apartamento: '',
   ciudad: '', departamento: '', codigoPostal: '', telefono: '',
@@ -30,6 +81,62 @@ const formatCOP = (n) =>
 const boxClass =
   'relative block min-w-0 rounded-[5px] border border-[#d9d9d9] bg-white px-3 pb-1.5 pt-2 transition-colors focus-within:border-humo-gold-dark focus-within:ring-1 focus-within:ring-humo-gold-dark';
 const controlClass = 'w-full scroll-mt-56 bg-transparent text-base text-humo-ink outline-none md:text-sm';
+
+// Lista de opciones con radio, al estilo de la referencia
+function OptionGroup({ name, legend, options, value, onChange, hint }) {
+  return (
+    <fieldset className="mt-8">
+      <legend className="text-lg font-semibold text-humo-black">{legend}</legend>
+      {hint && <p className="mt-1 text-xs text-[#6b6b6b]">{hint}</p>}
+      <div className="mt-3 overflow-hidden rounded-[5px] border border-[#d9d9d9]">
+        {options.map((option, i) => {
+          const checked = option.id === value;
+          const Icon = option.icon;
+          const Badges = option.badges;
+          const { disabled } = option;
+          return (
+            <div
+              key={option.id}
+              className={`${i > 0 ? 'border-t border-[#d9d9d9]' : ''} ${
+                checked ? 'relative bg-[#fbf7ec] outline outline-1 -outline-offset-1 outline-humo-gold-dark' : disabled ? 'bg-[#f3f3f3]' : 'bg-white'
+              }`}
+            >
+              <label
+                aria-disabled={disabled || undefined}
+                className={`flex items-center gap-3 px-4 py-3.5 text-sm ${disabled ? 'cursor-not-allowed text-[#9a9a9a]' : 'cursor-pointer'}`}
+              >
+                <input
+                  type="radio"
+                  name={name}
+                  value={option.id}
+                  checked={checked}
+                  disabled={disabled}
+                  onChange={() => onChange(option.id)}
+                  className="h-4 w-4 shrink-0 accent-[#8a6d2f] disabled:cursor-not-allowed"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{option.label}</span>
+                  {option.note && <span className="block text-xs">{option.note}</span>}
+                </span>
+                {option.price && (
+                  <span className="max-w-[48%] text-right text-[13px] leading-tight">
+                    {option.oldPrice && <s className="block text-xs text-[#9a9a9a]">{option.oldPrice}</s>}
+                    <span className="font-medium">{option.price}</span>
+                  </span>
+                )}
+                {Badges && <span className={disabled ? 'opacity-50 grayscale' : ''}><Badges /></span>}
+                {Icon && <Icon className="h-5 w-5 shrink-0 text-humo-gold-dark" strokeWidth={1.5} />}
+              </label>
+              {checked && option.detail && (
+                <p className="border-t border-[#ece6d8] px-4 py-3 text-xs leading-relaxed text-[#555555]">{option.detail}</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 function Field({ label, optional, className = '', ...props }) {
   return (
@@ -47,6 +154,8 @@ export default function CartPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [remember, setRemember] = useState(false);
   const [sentUrl, setSentUrl] = useState('');
+  const [shipping, setShipping] = useState(SHIPPING_METHODS[0].id);
+  const [payment, setPayment] = useState(PAYMENT_METHODS[0].id);
 
   const hasItems = cartProducts.length > 0;
 
@@ -127,6 +236,9 @@ export default function CartPage() {
       `Ciudad: ${form.ciudad}`,
       `Departamento: ${form.departamento}`,
       form.codigoPostal ? `Código postal: ${form.codigoPostal}` : null,
+      '',
+      `Método de envío: ${SHIPPING_METHODS.find((m) => m.id === shipping).label}`,
+      `Método de pago: ${PAYMENT_METHODS.find((m) => m.id === payment).label}`,
     ].filter((line) => line !== null).join('\n');
 
     const url = `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(message)}`;
@@ -288,14 +400,22 @@ export default function CartPage() {
               Guardar mis datos en este dispositivo para la próxima compra
             </label>
 
-            <h2 className="mb-3 mt-8 text-lg font-semibold text-humo-black">Envío y pago</h2>
-            <div className="flex items-start gap-3 rounded-[5px] border border-humo-gold-dark bg-[#fbf7ec] p-4 text-sm">
-              <WhatsAppIcon className="mt-0.5 h-5 w-5 shrink-0 text-humo-gold-dark" />
-              <p>
-                <span className="block font-medium">Se coordinan por WhatsApp</span>
-                <span className="text-[#6b6b6b]">Al realizar el pedido se abre un chat con tu resumen. Ahí confirmamos el envío y la forma de pago.</span>
-              </p>
-            </div>
+            <OptionGroup
+              name="envio"
+              legend="Método de envío"
+              options={SHIPPING_METHODS}
+              value={shipping}
+              onChange={setShipping}
+            />
+
+            <OptionGroup
+              name="pago"
+              legend="Pago"
+              hint="El pedido se confirma por WhatsApp; ahí coordinamos el pago."
+              options={PAYMENT_METHODS}
+              value={payment}
+              onChange={setPayment}
+            />
 
             <button
               type="submit"
@@ -315,7 +435,7 @@ export default function CartPage() {
 
             <p className="mt-4 text-center text-xs text-[#6b6b6b]">
               Al realizar el pedido aceptas los{' '}
-              <Link href="/politicas" className="text-humo-gold-dark underline underline-offset-2">términos y condiciones</Link>.
+              <Link href="/politicas#terminos" className="text-humo-gold-dark underline underline-offset-2">términos y condiciones</Link> y la <Link href="/politicas#datos-personales" className="text-humo-gold-dark underline underline-offset-2">política de tratamiento de datos</Link>.
             </p>
           </form>
         </section>

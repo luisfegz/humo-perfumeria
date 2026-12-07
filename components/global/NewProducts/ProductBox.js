@@ -1,16 +1,16 @@
 import Link from "next/link";
-
-const formatCOP = (n) =>
-  Number(n || 0).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+import FirstPurchasePrice from "../FirstPurchasePrice";
 
 // Card de producto estilo HUMO. Solo lee campos existentes del schema (no los modifica).
-export default function ProductBox({ _id, title, price, images, weightAndPrices }) {
+export default function ProductBox({ _id, title, price, compareAtPrice, images, weightAndPrices }) {
   const url = "/products/" + _id;
 
   // "Desde $X": el menor precio entre los tamaños; si no hay tamaños, el precio base
-  const prices = (weightAndPrices || []).map((w) => w.priceUnit).filter((p) => typeof p === "number");
-  const fromPrice = prices.length ? Math.min(...prices) : price;
-  const hasSizes = prices.length > 1;
+  const sizes = (weightAndPrices || []).filter((w) => typeof w.priceUnit === "number");
+  const cheapest = sizes.reduce((min, w) => (!min || w.priceUnit < min.priceUnit ? w : min), null);
+  const fromPrice = cheapest ? cheapest.priceUnit : price;
+  const fromCompareAt = cheapest ? cheapest.compareAt : compareAtPrice;
+  const hasSizes = sizes.length > 1;
 
   return (
     <div className="group flex h-full flex-col">
@@ -38,10 +38,14 @@ export default function ProductBox({ _id, title, price, images, weightAndPrices 
         <Link href={url} className="line-clamp-2 text-[13px] md:text-sm text-humo-ink hover:underline">
           {title}
         </Link>
-        <p className="mt-1.5 text-[13px] md:text-sm font-semibold text-humo-black">
-          {hasSizes && <span className="font-normal text-humo-muted">Desde </span>}
-          {formatCOP(fromPrice)}
-        </p>
+        <div className="mt-1.5">
+          <FirstPurchasePrice
+            price={fromPrice}
+            compareAt={fromCompareAt}
+            align="center"
+            prefix={hasSizes && <span className="text-[12px] text-humo-muted">Desde</span>}
+          />
+        </div>
         <Link href={url} className="humo-btn-outline mt-3 w-full text-xs md:text-[13px]">
           {hasSizes ? "Seleccionar opciones" : "Comprar"}
         </Link>

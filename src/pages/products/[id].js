@@ -8,6 +8,7 @@ import ProductsGrid from '../../../components/global/NewProducts/ProductsGrid';
 import ProductBox from '../../../components/global/NewProducts/ProductBox.js';
 import { CartContext } from '../../../components/global/CartContext.js';
 import { rememberViewed } from '../../../components/global/WelcomePopup.js';
+import FirstPurchasePrice from '../../../components/global/FirstPurchasePrice.js';
 import { mongooseConnect } from '../../../lib/mongoose.js';
 import { Product } from '../../../models/Product.js';
 import { withCurrentPrices, withCurrentPricesAll } from '../../../lib/pricing.js';
@@ -87,7 +88,9 @@ function ProductView({ product, categoryName, related }) {
             {categoryName && (
               <span className="mt-3 inline-block rounded-full bg-humo-gold-soft px-3 py-1 text-xs text-humo-ink">{categoryName}</span>
             )}
-            <p className="mt-4 text-2xl font-semibold text-humo-black">{formatCOP(selected ? selected.priceUnit : product.price)}</p>
+            <div className="mt-4">
+              <FirstPurchasePrice size="lg" price={selected ? selected.priceUnit : product.price} compareAt={selected ? selected.compareAt : product.compareAtPrice} />
+            </div>
 
             {sizes.length > 0 && (
               <fieldset className="mt-6">

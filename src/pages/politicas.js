@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Navbar from '../../components/global/Navbar.js';
 import Footer from '../../components/global/Footer.jsx';
-import { FIRST_PURCHASE } from '../../lib/pricing.js';
+import { FIRST_PURCHASE, SALE } from '../../lib/pricing.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATOS DEL COMERCIO: completar antes de publicar. La Ley 1480 de 2011 (art. 50)
@@ -161,10 +161,16 @@ export default function PoliticasPage() {
                 El pago con tarjeta todavía no está disponible.
               </li>
               <li>
+                <strong>{SALE.label}:</strong> {SALE.period}, todos los productos (frascos y decants) tienen un{' '}
+                {Math.round(SALE.rate * 100)}% de descuento sobre su precio regular, ya aplicado en la tienda y sin código. El precio
+                tachado es el precio regular vigente, que es el que se cobra fuera de la oferta. Al terminar el plazo los productos
+                vuelven a su precio regular. No incluye el envío y no se acumula con el código de primera compra.
+              </li>
+              <li>
                 <strong>Descuento de primera compra:</strong> con el código <strong>{FIRST_PURCHASE.code}</strong> obtienes un{' '}
                 {Math.round(FIRST_PURCHASE.rate * 100)}% de descuento sobre el valor de los productos de tu primer pedido (no incluye
                 el envío). Es válido una sola vez por cliente, se verifica con tus datos al confirmar por WhatsApp y no se acumula con
-                otras promociones. Si el código se usa en un pedido que no es el primero, te informaremos el valor sin descuento antes
+                otras promociones (por ejemplo, la oferta de temporada). Si el código se usa en un pedido que no es el primero, te informaremos el valor sin descuento antes
                 de que confirmes.
               </li>
               <li>Nunca te pediremos contraseñas ni claves de tus cuentas. Verifica que los datos de pago lleguen desde nuestro WhatsApp oficial.</li>

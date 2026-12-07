@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { formatCOP, mainSize, smallestSize } from "./helpers";
+import FirstPurchasePrice from "../FirstPurchasePrice";
 
 // Card del catálogo: marca, nombre, precio del frasco y precio del tamaño más pequeño
 export default function CatalogCard({ product }) {
@@ -43,12 +44,15 @@ export default function CatalogCard({ product }) {
           </ul>
         )}
 
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
-          {main?.weight && <span className="text-[11px] text-humo-grey">{main.weight}</span>}
-          <span className="text-[15px] font-semibold text-humo-black">{formatCOP(main ? main.priceUnit : product.price)}</span>
-        </p>
+        <div className="mt-2">
+          <FirstPurchasePrice
+            price={main ? main.priceUnit : product.price}
+            compareAt={main ? main.compareAt : product.compareAtPrice}
+            prefix={main?.weight && <span className="text-[11px] text-humo-grey">{main.weight}</span>}
+          />
+        </div>
         {hasSmall && (
-          <p className="mt-0.5 text-[11px] text-humo-grey">
+          <p className="mt-1 text-[11px] text-humo-grey">
             {/decant/i.test(small.weight) ? "o decant desde " : `o ${small.weight} por `}
             {formatCOP(small.priceUnit)}
           </p>

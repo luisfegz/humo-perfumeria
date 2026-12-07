@@ -8,7 +8,7 @@ import Footer from '../../components/global/Footer';
 import WhatsAppIcon from '../../components/icons/WhatsAppIcon';
 import { CartContext } from '../../components/global/CartContext';
 import { COUPON_KEY } from '../../components/global/WelcomePopup';
-import { FIRST_PURCHASE, firstPurchaseDiscount, isFirstPurchaseCode } from '../../lib/pricing.js';
+import { FIRST_PURCHASE, SALE, firstPurchaseDiscount, isFirstPurchaseCode } from '../../lib/pricing.js';
 
 // Número que recibe los pedidos
 const ORDER_WHATSAPP = '573150556113';
@@ -220,9 +220,18 @@ export default function CartPage() {
   const available = lines.filter((l) => l.size);
   const total = available.reduce((sum, l) => sum + l.subtotal, 0);
   const units = available.reduce((sum, l) => sum + l.item.quantity, 0);
-  const discount = codeApplied ? firstPurchaseDiscount(total) : 0; // no incluye el envío
+  // Oferta vigente: lo decide el servidor (los productos llegan con `compareAt`)
+  const onSale = available.some((l) => l.size.compareAt > l.size.priceUnit);
+  const saleSavings = available.reduce(
+    (sum, l) => sum + (l.size.compareAt > l.size.priceUnit ? (l.size.compareAt - l.size.priceUnit) * l.item.quantity : 0),
+    0,
+  );
+  const regularTotal = total + saleSavings;
+  const codeActive = codeApplied && !onSale; // el código no se acumula con la oferta
+  const discount = codeActive ? firstPurchaseDiscount(total) : 0; // no incluye el envío
   const grandTotal = total - discount;
   const percent = Math.round(FIRST_PURCHASE.rate * 100);
+  const salePercent = Math.round(SALE.rate * 100);
 
   const removeLine = (item) => setCartProducts((prev) => prev.filter((p) => p !== item));
 
@@ -254,8 +263,9 @@ export default function CartPage() {
       ...available.map((l) => `- ${l.product.title} (Tamaño: ${l.item.weight}, Cantidad: ${l.item.quantity}): ${formatCOP(l.subtotal)}`),
       '',
       `Cantidad total de productos: ${units}`,
+      onSale ? `${SALE.label} -${salePercent}% (hasta el ${SALE.until}), ya aplicada. Ahorro: ${formatCOP(saleSavings)}` : null,
       `Subtotal: ${formatCOP(total)}`,
-      codeApplied ? `Código de primera compra ${FIRST_PURCHASE.code} (-${percent}%): -${formatCOP(discount)}` : null,
+      codeActive ? `Código de primera compra ${FIRST_PURCHASE.code} (-${percent}%): -${formatCOP(discount)}` : null,
       `Total de la compra: ${formatCOP(grandTotal)}`,
       '',
       'Datos de entrega:',
@@ -379,7 +389,15 @@ export default function CartPage() {
 
                 {/* Código de descuento (form aparte: no envía el pedido) */}
                 <div className="mt-7 border-t border-[#dedede] pt-5">
-                  {codeApplied ? (
+                  {onSale ? (
+                    <p className="flex items-start gap-2 rounded-[5px] bg-[#fbf7ec] px-3 py-2.5 text-xs leading-relaxed text-humo-ink">
+                      <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-humo-gold-dark" />
+                      <span>
+                        <strong>{SALE.label}: -{salePercent}%</strong> ya aplicado en tus productos, hasta el {SALE.until}.
+                        {codeApplied && ` Tu código ${FIRST_PURCHASE.code} no se acumula con la oferta; lo puedes usar cuando termine.`}
+                      </span>
+                    </p>
+                  ) : codeApplied ? (
                     <div className="flex items-center gap-2">
                       <span className="inline-flex min-w-0 items-center gap-1.5 rounded-[5px] bg-[#e9e9e9] px-2.5 py-1.5 text-xs font-medium text-humo-ink">
                         <Tag className="h-3.5 w-3.5 shrink-0" />
@@ -413,8 +431,14 @@ export default function CartPage() {
                 </div>
 
                 <dl className="mt-3 space-y-2 text-sm">
-                  <div className="flex justify-between"><dt>Subtotal · {units} {units === 1 ? 'producto' : 'productos'}</dt><dd>{formatCOP(total)}</dd></div>
-                  {codeApplied && (
+                  <div className="flex justify-between"><dt>Subtotal · {units} {units === 1 ? 'producto' : 'productos'}</dt><dd>{formatCOP(onSale ? regularTotal : total)}</dd></div>
+                  {onSale && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex min-w-0 items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{SALE.label} -{salePercent}%</span></dt>
+                      <dd className="shrink-0">-{formatCOP(saleSavings)}</dd>
+                    </div>
+                  )}
+                  {codeActive && (
                     <div className="flex justify-between gap-3">
                       <dt className="flex min-w-0 items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" /><span className="truncate">Descuento primera compra</span></dt>
                       <dd className="shrink-0">-{formatCOP(discount)}</dd>
@@ -424,11 +448,11 @@ export default function CartPage() {
                   <div className="flex items-baseline justify-between pt-2 text-lg font-semibold text-humo-black">
                     <dt>Total</dt>
                     <dd className="text-right">
-                      {codeApplied && <s className="mr-2 text-sm font-normal text-[#6b6b6b]">{formatCOP(total)}</s>}
+                      {(codeActive || onSale) && <s className="mr-2 text-sm font-normal text-[#6b6b6b]">{formatCOP(onSale ? regularTotal : total)}</s>}
                       <span className="mr-1.5 text-xs font-normal text-[#6b6b6b]">COP</span>{formatCOP(grandTotal)}
                     </dd>
                   </div>
-                  {codeApplied && <p className="text-right text-xs text-humo-gold-dark">Ahorras {formatCOP(discount)}</p>}
+                  {(codeActive || onSale) && <p className="text-right text-xs text-humo-gold-dark">Ahorras {formatCOP(onSale ? saleSavings : discount)}</p>}
                 </dl>
               </>
             )}

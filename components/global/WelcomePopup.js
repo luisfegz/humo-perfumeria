@@ -4,7 +4,8 @@ import { useRouter } from 'next/router';
 import { Check, Copy, X } from 'lucide-react';
 import { HumoLogo } from './Navbar';
 import { formatCOP, mainSize, smallestSize } from './Catalog/helpers';
-import { FIRST_PURCHASE, withFirstPurchase } from '../../lib/pricing.js';
+import FirstPurchasePrice from './FirstPurchasePrice';
+import { FIRST_PURCHASE, SALE, saleActive } from '../../lib/pricing.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Popup de bienvenida (primera compra). Reglas:
@@ -47,6 +48,7 @@ function Recommended({ product, onNavigate }) {
   const main = mainSize(product);
   const small = smallestSize(product);
   const price = main ? main.priceUnit : product.price;
+  const compareAt = main ? main.compareAt : product.compareAtPrice;
   const hasSmall = small && main && small.weight !== main.weight;
   return (
     <li>
@@ -58,10 +60,7 @@ function Recommended({ product, onNavigate }) {
           {product.properties?.Marca && <span className="block truncate text-[10px] uppercase tracking-wide text-humo-grey">{product.properties.Marca}</span>}
           <span className="block font-heading text-[15px] leading-snug text-humo-black">{product.title}</span>
           {main?.weight && <span className="mt-1 block text-[11px] text-humo-grey">{main.weight}</span>}
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[15px] font-semibold text-[#b3261e]">{formatCOP(withFirstPurchase(price))}</span>
-            <s className="text-[13px] text-humo-grey">{formatCOP(price)}</s>
-          </span>
+          <FirstPurchasePrice price={price} compareAt={compareAt} />
           {hasSmall && (
             <span className="block text-[11px] text-humo-grey">
               {/decant/i.test(small.weight) ? 'o decant desde ' : `o ${small.weight} por `}
@@ -164,7 +163,8 @@ export default function WelcomePopup() {
   }, [open, hidden]);
 
   if (!open) return null;
-  const percent = Math.round(FIRST_PURCHASE.rate * 100);
+  const onSale = saleActive();
+  const percent = Math.round((onSale ? SALE.rate : FIRST_PURCHASE.rate) * 100);
 
   return (
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="bienvenida-titulo">
@@ -193,6 +193,25 @@ export default function WelcomePopup() {
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
+          {onSale ? (
+          <section className="bg-humo-ink px-6 py-8 text-center text-white">
+            <p className="text-[11px] uppercase tracking-[0.3em] text-humo-gold">{SALE.label}</p>
+            <h2 id="bienvenida-titulo" className="mt-3 font-heading text-2xl uppercase leading-tight">
+              Bienvenido a HUMO Perfumería
+            </h2>
+            <p className="mt-4 font-heading text-[28px] font-semibold text-humo-gold">-{percent}% en toda la tienda</p>
+            <p className="mx-auto mt-3 max-w-[300px] text-sm leading-relaxed text-white/85">
+              Frascos y decants con los precios ya rebajados, sin código. Válido hasta el {SALE.until}.
+            </p>
+            <Link href="/todo" onClick={close} className="mt-6 inline-flex w-full max-w-[280px] items-center justify-center rounded-[5px] bg-white px-5 py-3 text-sm font-medium uppercase tracking-wider text-humo-ink transition-colors hover:bg-humo-gold-soft">
+              Ver perfumes
+            </Link>
+            <p className="mt-3 text-[11px] text-white/60">
+              No acumulable con otros descuentos. Ver{' '}
+              <Link href="/politicas#precios-pagos" onClick={close} className="underline">condiciones</Link>.
+            </p>
+          </section>
+          ) : (
           <section className="bg-humo-ink px-6 py-8 text-center text-white">
             <p className="text-[11px] uppercase tracking-[0.3em] text-humo-gold">Primera compra</p>
             <h2 id="bienvenida-titulo" className="mt-3 font-heading text-2xl uppercase leading-tight">
@@ -226,6 +245,7 @@ export default function WelcomePopup() {
               <Link href="/politicas#precios-pagos" onClick={close} className="underline">condiciones</Link>.
             </p>
           </section>
+          )}
 
           <section className="px-6 py-6">
             <h3 className="flex items-center gap-2 text-sm text-humo-ink">
@@ -234,7 +254,7 @@ export default function WelcomePopup() {
                 <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-humo-ink px-1 text-[11px] text-white">{products.length}</span>
               )}
             </h3>
-            <p className="mt-1 text-[11px] text-humo-grey">Precio con tu código de primera compra.</p>
+            <p className="mt-1 text-[11px] text-humo-grey">{onSale ? `Precios de oferta hasta el ${SALE.until}.` : 'Precio con tu código de primera compra.'}</p>
             {!products ? (
               <ul className="mt-4 space-y-3" aria-hidden="true">
                 {[0, 1].map((i) => <li key={i} className="h-[104px] animate-pulse rounded-[5px] bg-humo-soft" />)}

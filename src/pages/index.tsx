@@ -7,6 +7,7 @@ import Footer, { TrustRow } from "../../components/global/Footer.jsx";
 import NewProducts from "../../components/global/NewProducts";
 import { mongooseConnect } from "../../lib/mongoose";
 import { Product } from "../../models/Product";
+import { withCurrentPricesAll } from "../../lib/pricing.js";
 import { Category } from "../../models/Category";
 import CarouselSlider from "../../components/global/CarouselSlider";
 // import PromoPopup from "../../components/global/PromoPopup";         // imagen de promo pendiente (la actual es de Beast Supply)
@@ -64,7 +65,7 @@ export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
   const mainCategories = categories.filter((c: any) => !c.parent);
   return {
     props: {
-      newProducts: JSON.parse(JSON.stringify(newProducts)),
+      newProducts: withCurrentPricesAll(JSON.parse(JSON.stringify(newProducts))),
       mainCategories: JSON.parse(JSON.stringify(mainCategories)),
     },
   };

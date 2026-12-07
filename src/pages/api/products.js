@@ -1,5 +1,6 @@
 import { mongooseConnect } from "../../../lib/mongoose";
 import { Product } from "../../../models/Product";
+import { withCurrentPricesAll } from "../../../lib/pricing.js";
 
 export default async function handle(req, res) {
     await mongooseConnect();
@@ -22,16 +23,11 @@ export default async function handle(req, res) {
         ];
     }
     console.log(productsQuery);
-    res.json(await Product.find(
-        productsQuery,
-        null,
-        {
-            sort:{[sortField]:sortOrder==='asc' ? 1: -1}
-        })
-    );
     try {
-        const products = await Product.find(productsQuery);
-        res.json(products);
+        const products = await Product.find(productsQuery, null, {
+            sort: { [sortField]: sortOrder === 'asc' ? 1 : -1 },
+        }).lean();
+        res.json(withCurrentPricesAll(products));
     } catch (error) {
         res.status(500).json({ error: "Error fetching products", details: error.message });
     }

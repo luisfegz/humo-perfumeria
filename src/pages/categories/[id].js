@@ -2,6 +2,7 @@ import Catalog from '../../../components/global/Catalog/Catalog';
 import { mongooseConnect } from '../../../lib/mongoose';
 import { Category } from '../../../models/Category';
 import { Product } from '../../../models/Product';
+import { withCurrentPricesAll } from '../../../lib/pricing.js';
 
 export default function CategoryPage({ category, categories, products }) {
   // key: al cambiar de categoría se reinician búsqueda y filtros
@@ -26,7 +27,7 @@ export async function getServerSideProps(context) {
     props: {
       category: JSON.parse(JSON.stringify(category)),
       categories: JSON.parse(JSON.stringify(categories)),
-      products: JSON.parse(JSON.stringify(products)),
+      products: withCurrentPricesAll(JSON.parse(JSON.stringify(products))),
     },
   };
 }

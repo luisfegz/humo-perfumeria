@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Minus, Plus, Truck, MessageCircle, ShieldCheck } from 'lucide-react';
 import Navbar from '../../../components/global/Navbar.js';
@@ -7,8 +7,10 @@ import ProductImages from '../../../components/global/ProductImages.js';
 import ProductsGrid from '../../../components/global/NewProducts/ProductsGrid';
 import ProductBox from '../../../components/global/NewProducts/ProductBox.js';
 import { CartContext } from '../../../components/global/CartContext.js';
+import { rememberViewed } from '../../../components/global/WelcomePopup.js';
 import { mongooseConnect } from '../../../lib/mongoose.js';
 import { Product } from '../../../models/Product.js';
+import { withCurrentPrices, withCurrentPricesAll } from '../../../lib/pricing.js';
 import { Category } from '../../../models/Category.js';
 
 const formatCOP = (n) =>
@@ -41,6 +43,9 @@ function ProductView({ product, categoryName, related }) {
   const sizes = product.weightAndPrices || [];
   const [selected, setSelected] = useState(sizes[0] || null);
   const [quantity, setQuantity] = useState(1);
+
+  // Para las recomendaciones del popup de bienvenida
+  useEffect(() => rememberViewed(product._id), [product._id]);
 
   // El carrito exige un "flavor" (campo heredado): se envía el que ya tiene el producto
   const flavor = product.flavors?.[0] || 'Sin sabor';
@@ -212,9 +217,9 @@ export async function getServerSideProps(context) {
 
   return {
     props: {
-      product: JSON.parse(JSON.stringify(product)),
+      product: withCurrentPrices(JSON.parse(JSON.stringify(product))),
       categoryName: category?.name || null,
-      related: JSON.parse(JSON.stringify(related)),
+      related: withCurrentPricesAll(JSON.parse(JSON.stringify(related))),
     },
   };
 }

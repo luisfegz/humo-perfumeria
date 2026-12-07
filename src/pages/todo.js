@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Navbar from '../../components/global/Navbar.js'
 import { mongooseConnect } from '../../lib/mongoose'
 import { Product } from '../../models/Product'
+import { withCurrentPricesAll } from '../../lib/pricing.js';
 import ProductsGrid from '../../components/global/NewProducts/ProductsGrid'
 import ProductBox from "../../components/global/NewProducts/ProductBox.js"
 import Footer, { TrustRow } from '../../components/global/Footer.jsx'
@@ -46,7 +47,7 @@ export async function getServerSideProps() {
   const products = await Product.find({}, null, { sort: { '_id': -1 } });
   return {
     props: {
-      products: JSON.parse(JSON.stringify(products)),
+      products: withCurrentPricesAll(JSON.parse(JSON.stringify(products))),
     },
   }
 }

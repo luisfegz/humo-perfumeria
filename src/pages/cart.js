@@ -1,12 +1,14 @@
 import { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
-import { Banknote, ChevronDown, Landmark, Minus, Plus, Trash2 } from 'lucide-react';
+import { Banknote, ChevronDown, Landmark, Minus, Plus, Tag, Trash2, X } from 'lucide-react';
 import ClipLoader from 'react-spinners/ClipLoader';
 import Navbar from '../../components/global/Navbar';
 import Footer from '../../components/global/Footer';
 import WhatsAppIcon from '../../components/icons/WhatsAppIcon';
 import { CartContext } from '../../components/global/CartContext';
+import { COUPON_KEY } from '../../components/global/WelcomePopup';
+import { FIRST_PURCHASE, firstPurchaseDiscount, isFirstPurchaseCode } from '../../lib/pricing.js';
 
 // Número que recibe los pedidos
 const ORDER_WHATSAPP = '573150556113';
@@ -156,6 +158,9 @@ export default function CartPage() {
   const [sentUrl, setSentUrl] = useState('');
   const [shipping, setShipping] = useState(SHIPPING_METHODS[0].id);
   const [payment, setPayment] = useState(PAYMENT_METHODS[0].id);
+  const [codeInput, setCodeInput] = useState('');
+  const [codeApplied, setCodeApplied] = useState(false);
+  const [codeError, setCodeError] = useState('');
 
   const hasItems = cartProducts.length > 0;
 
@@ -172,6 +177,28 @@ export default function CartPage() {
     if (cartLoaded && hasItems) loadProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartLoaded]);
+
+  // Código activado desde el popup de bienvenida
+  useEffect(() => {
+    const saved = localStorage.getItem(COUPON_KEY);
+    if (isFirstPurchaseCode(saved)) setCodeApplied(true);
+  }, []);
+
+  function applyCode(e) {
+    e.preventDefault();
+    if (isFirstPurchaseCode(codeInput)) {
+      localStorage.setItem(COUPON_KEY, FIRST_PURCHASE.code);
+      setCodeApplied(true);
+      setCodeInput('');
+      setCodeError('');
+    } else {
+      setCodeError('Ese código no es válido.');
+    }
+  }
+  function removeCode() {
+    localStorage.removeItem(COUPON_KEY);
+    setCodeApplied(false);
+  }
 
   // Datos de entrega guardados en este navegador
   useEffect(() => {
@@ -193,6 +220,9 @@ export default function CartPage() {
   const available = lines.filter((l) => l.size);
   const total = available.reduce((sum, l) => sum + l.subtotal, 0);
   const units = available.reduce((sum, l) => sum + l.item.quantity, 0);
+  const discount = codeApplied ? firstPurchaseDiscount(total) : 0; // no incluye el envío
+  const grandTotal = total - discount;
+  const percent = Math.round(FIRST_PURCHASE.rate * 100);
 
   const removeLine = (item) => setCartProducts((prev) => prev.filter((p) => p !== item));
 
@@ -224,7 +254,9 @@ export default function CartPage() {
       ...available.map((l) => `- ${l.product.title} (Tamaño: ${l.item.weight}, Cantidad: ${l.item.quantity}): ${formatCOP(l.subtotal)}`),
       '',
       `Cantidad total de productos: ${units}`,
-      `Total de la compra: ${formatCOP(total)}`,
+      `Subtotal: ${formatCOP(total)}`,
+      codeApplied ? `Código de primera compra ${FIRST_PURCHASE.code} (-${percent}%): -${formatCOP(discount)}` : null,
+      `Total de la compra: ${formatCOP(grandTotal)}`,
       '',
       'Datos de entrega:',
       `Nombre: ${form.nombre} ${form.apellidos}`,
@@ -345,13 +377,58 @@ export default function CartPage() {
                   ))}
                 </ul>
 
-                <dl className="mt-7 space-y-2 border-t border-[#dedede] pt-5 text-sm">
+                {/* Código de descuento (form aparte: no envía el pedido) */}
+                <div className="mt-7 border-t border-[#dedede] pt-5">
+                  {codeApplied ? (
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-[5px] bg-[#e9e9e9] px-2.5 py-1.5 text-xs font-medium text-humo-ink">
+                        <Tag className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{FIRST_PURCHASE.code}</span>
+                        <button type="button" onClick={removeCode} aria-label="Quitar código" className="ml-0.5 text-[#6b6b6b] hover:text-humo-black">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                      <span className="text-xs text-[#6b6b6b]">{percent}% primera compra</span>
+                    </div>
+                  ) : (
+                    <form onSubmit={applyCode} className="flex gap-2">
+                      <label className="min-w-0 flex-1">
+                        <span className="sr-only">Código de descuento</span>
+                        <input
+                          value={codeInput}
+                          onChange={(e) => { setCodeInput(e.target.value); setCodeError(''); }}
+                          placeholder="Código de descuento"
+                          autoCapitalize="characters"
+                          aria-invalid={!!codeError}
+                          aria-describedby="codigo-error"
+                          className="h-11 w-full rounded-[5px] border border-[#dedede] bg-white px-3 text-sm uppercase outline-none placeholder:normal-case focus:border-humo-ink"
+                        />
+                      </label>
+                      <button type="submit" disabled={!codeInput.trim()} className="h-11 shrink-0 rounded-[5px] border border-[#dedede] bg-[#e9e9e9] px-4 text-sm font-medium text-humo-ink transition-colors hover:border-humo-ink disabled:cursor-not-allowed disabled:opacity-60">
+                        Aplicar
+                      </button>
+                    </form>
+                  )}
+                  <p id="codigo-error" role="alert" className="mt-1 min-h-[16px] text-xs text-[#b3261e]">{codeError}</p>
+                </div>
+
+                <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between"><dt>Subtotal · {units} {units === 1 ? 'producto' : 'productos'}</dt><dd>{formatCOP(total)}</dd></div>
+                  {codeApplied && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex min-w-0 items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" /><span className="truncate">Descuento primera compra</span></dt>
+                      <dd className="shrink-0">-{formatCOP(discount)}</dd>
+                    </div>
+                  )}
                   <div className="flex justify-between"><dt>Envío</dt><dd className="text-[#6b6b6b]">Se confirma por WhatsApp</dd></div>
                   <div className="flex items-baseline justify-between pt-2 text-lg font-semibold text-humo-black">
                     <dt>Total</dt>
-                    <dd><span className="mr-1.5 text-xs font-normal text-[#6b6b6b]">COP</span>{formatCOP(total)}</dd>
+                    <dd className="text-right">
+                      {codeApplied && <s className="mr-2 text-sm font-normal text-[#6b6b6b]">{formatCOP(total)}</s>}
+                      <span className="mr-1.5 text-xs font-normal text-[#6b6b6b]">COP</span>{formatCOP(grandTotal)}
+                    </dd>
                   </div>
+                  {codeApplied && <p className="text-right text-xs text-humo-gold-dark">Ahorras {formatCOP(discount)}</p>}
                 </dl>
               </>
             )}

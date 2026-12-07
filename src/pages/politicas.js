@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Navbar from '../../components/global/Navbar.js';
 import Footer from '../../components/global/Footer.jsx';
+import { FIRST_PURCHASE } from '../../lib/pricing.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATOS DEL COMERCIO: completar antes de publicar. La Ley 1480 de 2011 (art. 50)
@@ -15,7 +16,7 @@ const STORE = {
   whatsapp: '+57 315 055 6113',
   horario: 'Lunes a domingo, de 8:00 a. m. a 9:00 p. m.',
 };
-const UPDATED = '5 de diciembre de 2026';
+const UPDATED = '7 de diciembre de 2026';
 
 const pending = (value) =>
   value.includes('PENDIENTE') ? <mark className="rounded bg-[#fde9e8] px-1 text-[#a12a24]">{value}</mark> : value;
@@ -158,6 +159,13 @@ export default function PoliticasPage() {
                 Medios de pago disponibles: <strong>transferencia bancaria</strong> (te enviamos los datos de la cuenta por WhatsApp al
                 confirmar) y <strong>efectivo contra entrega</strong> (según la cobertura de la transportadora en tu ciudad).
                 El pago con tarjeta todavía no está disponible.
+              </li>
+              <li>
+                <strong>Descuento de primera compra:</strong> con el código <strong>{FIRST_PURCHASE.code}</strong> obtienes un{' '}
+                {Math.round(FIRST_PURCHASE.rate * 100)}% de descuento sobre el valor de los productos de tu primer pedido (no incluye
+                el envío). Es válido una sola vez por cliente, se verifica con tus datos al confirmar por WhatsApp y no se acumula con
+                otras promociones. Si el código se usa en un pedido que no es el primero, te informaremos el valor sin descuento antes
+                de que confirmes.
               </li>
               <li>Nunca te pediremos contraseñas ni claves de tus cuentas. Verifica que los datos de pago lleguen desde nuestro WhatsApp oficial.</li>
             </ul>

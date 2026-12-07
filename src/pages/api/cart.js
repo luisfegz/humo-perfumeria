@@ -1,5 +1,6 @@
 import { mongooseConnect } from "../../../lib/mongoose.js";
 import { Product } from "../../../models/Product.js";
+import { withCurrentPrices } from "../../../lib/pricing.js";
 
 export default async function handle(req, res) {
   try {
@@ -14,7 +15,8 @@ export default async function handle(req, res) {
       const cartItem = req.body.ids.find((item) => item.id === product._id.toString());
 
       // Validar que el peso exista en weightAndPrices
-      const weightPrice = product.weightAndPrices.find(
+      const current = withCurrentPrices(product.toObject());
+      const weightPrice = current.weightAndPrices.find(
         (wp) => wp.weight === cartItem.weight
       );
 
@@ -24,7 +26,7 @@ export default async function handle(req, res) {
         : null;
 
       return {
-        ...product.toObject(),
+        ...current,
         selectedWeight: weightPrice ? weightPrice.weight : null,
         selectedPrice: weightPrice ? weightPrice.priceUnit : null,
         selectedFlavor: validFlavor,

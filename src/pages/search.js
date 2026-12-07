@@ -7,6 +7,7 @@ import CatalogCard from '../../components/global/Catalog/CatalogCard';
 import { formatCOP, mainPrice, normalize } from '../../components/global/Catalog/helpers';
 import { mongooseConnect } from '../../lib/mongoose';
 import { Product } from '../../models/Product';
+import { withCurrentPricesAll } from '../../lib/pricing.js';
 import { Category } from '../../models/Category';
 
 const SORTS = {
@@ -273,7 +274,7 @@ export async function getServerSideProps({ query }) {
   const [products, categories] = await Promise.all([Product.find({}), Category.find({}, { name: 1 })]);
   return {
     props: {
-      products: JSON.parse(JSON.stringify(products)),
+      products: withCurrentPricesAll(JSON.parse(JSON.stringify(products))),
       categories: JSON.parse(JSON.stringify(categories)),
       initialQuery: typeof query.q === 'string' ? query.q : '',
     },

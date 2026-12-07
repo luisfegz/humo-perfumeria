@@ -2,6 +2,7 @@ import Catalog from '../../components/global/Catalog/Catalog'
 import { mongooseConnect } from '../../lib/mongoose'
 import { Category } from '../../models/Category.js'
 import { Product } from '../../models/Product'
+import { withCurrentPricesAll } from '../../lib/pricing.js';
 
 export default function CategoriasPage({ categories, products }) {
   return <Catalog title="Categorías" categories={categories} products={products} />
@@ -16,7 +17,7 @@ export async function getServerSideProps() {
   return {
     props: {
       categories: JSON.parse(JSON.stringify(categories)),
-      products: JSON.parse(JSON.stringify(products)),
+      products: withCurrentPricesAll(JSON.parse(JSON.stringify(products))),
     },
   }
 }

@@ -156,6 +156,8 @@ export default function CartPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [remember, setRemember] = useState(false);
   const [sentUrl, setSentUrl] = useState('');
+  const [sending, setSending] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null); // evita pedidos duplicados si dan clic otra vez
   const [shipping, setShipping] = useState(SHIPPING_METHODS[0].id);
   const [payment, setPayment] = useState(PAYMENT_METHODS[0].id);
   const [codeInput, setCodeInput] = useState('');
@@ -246,9 +248,9 @@ export default function CartPage() {
     onChange: (e) => setForm((prev) => ({ ...prev, [name]: e.target.value.replace(/\D/g, '').slice(0, max) })),
   });
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!available.length) return;
+    if (!available.length || sending) return;
 
     if (remember) {
       const { cedula, ...safe } = form; // la cédula no se guarda en el navegador
@@ -257,8 +259,40 @@ export default function CartPage() {
       localStorage.removeItem(SAVED_KEY);
     }
 
+    const shippingLabel = SHIPPING_METHODS.find((m) => m.id === shipping).label;
+    const paymentLabel = PAYMENT_METHODS.find((m) => m.id === payment).label;
+    const orderData = {
+      items: available.map((l) => ({ id: l.item.id, weight: l.item.weight, quantity: l.item.quantity })),
+      customer: form,
+      shipping: shippingLabel,
+      payment: paymentLabel,
+      coupon: codeActive ? FIRST_PURCHASE.code : '',
+    };
+
+    // Mismo pedido que el último enviado: solo se vuelve a abrir WhatsApp (sin duplicar la orden)
+    const signature = JSON.stringify(orderData);
+    if (lastOrder && lastOrder.signature === signature) {
+      window.open(lastOrder.url, '_blank');
+      return;
+    }
+
+    // La pestaña se abre ya, en el clic, para que el navegador no la bloquee;
+    // cuando el pedido queda guardado se le pone la dirección de WhatsApp.
+    const popup = window.open('', '_blank');
+    setSending(true);
+
+    // Guarda el pedido en el panel de órdenes. Si falla, WhatsApp se abre igual.
+    let number = '';
+    try {
+      const { data } = await axios.post('/api/orders', orderData, { timeout: 10000 });
+      number = data?.number || '';
+    } catch (err) {
+      console.error('No se pudo guardar el pedido', err);
+    }
+
     const message = [
       'Hola, me gustaría realizar un pedido con los siguientes detalles:',
+      number ? `Pedido #${number}` : null,
       '',
       ...available.map((l) => `- ${l.product.title} (Tamaño: ${l.item.weight}, Cantidad: ${l.item.quantity}): ${formatCOP(l.subtotal)}`),
       '',
@@ -279,13 +313,16 @@ export default function CartPage() {
       `Departamento: ${form.departamento}`,
       form.codigoPostal ? `Código postal: ${form.codigoPostal}` : null,
       '',
-      `Método de envío: ${SHIPPING_METHODS.find((m) => m.id === shipping).label}`,
-      `Método de pago: ${PAYMENT_METHODS.find((m) => m.id === payment).label}`,
+      `Método de envío: ${shippingLabel}`,
+      `Método de pago: ${paymentLabel}`,
     ].filter((line) => line !== null).join('\n');
 
     const url = `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(message)}`;
     setSentUrl(url);
-    window.open(url, '_blank');
+    setSending(false);
+    if (number) setLastOrder({ signature, url });
+    if (popup && !popup.closed) popup.location.href = url;
+    else window.open(url, '_blank');
   }
 
   if (!cartLoaded || !hasItems) {
@@ -520,10 +557,10 @@ export default function CartPage() {
 
             <button
               type="submit"
-              disabled={!available.length}
+              disabled={!available.length || sending}
               className="mt-6 inline-flex h-14 w-full animate-shimmer items-center justify-center rounded-[5px] border border-humo-gold bg-[linear-gradient(110deg,#ffffff,45%,#ecd9a0,55%,#ffffff)] bg-[length:200%_100%] px-4 font-heading text-lg font-semibold tracking-wide text-humo-gold-dark shadow-[0_4px_18px_rgba(176,141,60,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-humo-gold focus-visible:ring-offset-2 disabled:opacity-50 motion-reduce:animate-none"
             >
-              Realizar pedido
+              {sending ? 'Enviando pedido…' : 'Realizar pedido'}
               <WhatsAppIcon className="ml-2.5 h-5 w-5" />
             </button>
 

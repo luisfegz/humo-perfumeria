@@ -1,0 +1,180 @@
+/* Repisa "Recién llegados": estilos solo de esta sección */
+.shelf {
+  --ivory: #f1eade;
+  --brown: #3d281d;
+  --tan: #e0d2ba;
+  --shelf: #b08d3c; /* dorado de la marca (humo-gold) */
+  --bounce: cubic-bezier(0.34, 1.57, 0.64, 1);
+  --smooth: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  overflow: hidden;
+  background: var(--ivory);
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+.wordmark {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-heading), serif;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 6.5vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--brown);
+  text-align: center;
+}
+
+
+/* Grid de 9% a 91% del ancho (con tope en pantallas grandes), 7% de separación */
+.row {
+  position: relative;
+  list-style: none;
+  width: min(82%, 980px);
+  margin: clamp(1rem, 3vw, 2rem) auto 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 7%;
+  align-items: end;
+}
+
+/* Repisa fina con sombra suave (va detrás de los arcos) */
+.row::after {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  bottom: 0;
+  height: 4px;
+  background: var(--shelf);
+  box-shadow: 0 6px 14px rgba(61, 40, 29, 0.12);
+  z-index: 0;
+}
+
+.item {
+  position: relative;
+  z-index: 1;
+}
+
+/* El del medio queda un poco más alto */
+.item:nth-child(2) {
+  transform: translateY(clamp(-1.75rem, -3vw, -0.75rem));
+}
+
+.bottle {
+  --rot: -2deg;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.78;
+  transform: rotate(var(--rot));
+  border-radius: 12px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.item:nth-child(2) .bottle {
+  --rot: 2deg;
+}
+
+.item:nth-child(3) .bottle {
+  --rot: -1deg;
+}
+
+.bottle:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 6px;
+}
+
+/* Arco de fondo: desde el 45% de la botella hasta 9% por debajo */
+.backing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 45%;
+  bottom: -9%;
+  background: var(--tan);
+  border-radius: 50% 50% 3px 3px / 32% 32% 3px 3px;
+  transform: translateY(0);
+  transition: transform 0.4s var(--smooth);
+  z-index: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 2% 6% 4%;
+  width: 88%;
+  height: 94%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 85%;
+  transform: rotate(0deg) translateY(0);
+  transition: transform 0.45s var(--bounce);
+  filter: drop-shadow(0 10px 12px rgba(61, 40, 29, 0.22));
+  user-select: none;
+  z-index: 1;
+}
+
+/* Estado activo: hover (solo con mouse), foco de teclado o seleccionado (toque) */
+@media (hover: hover) {
+  .bottle:hover .backing {
+    transform: translateY(12%);
+    transition: transform 0.35s var(--bounce) 0.1s;
+  }
+  .bottle:hover .face {
+    transform: rotate(7deg) translateY(-4%);
+    transition: transform 0.45s var(--bounce) 0.1s;
+  }
+}
+
+.bottle:focus-visible .backing,
+.bottle[data-selected="true"] .backing {
+  transform: translateY(12%);
+  transition: transform 0.35s var(--bounce) 0.1s;
+}
+
+.bottle:focus-visible .face,
+.bottle[data-selected="true"] .face {
+  transform: rotate(7deg) translateY(-4%);
+  transition: transform 0.45s var(--bounce) 0.1s;
+}
+
+/* Celulares: menos separación y botellas más altas, sin recortar el vidrio */
+@media (max-width: 640px) {
+  .row {
+    width: 90%;
+    column-gap: 4%;
+  }
+  .bottle {
+    aspect-ratio: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backing,
+  .face,
+  .bottle:hover .backing,
+  .bottle:hover .face,
+  .bottle:focus-visible .backing,
+  .bottle:focus-visible .face,
+  .bottle[data-selected="true"] .backing,
+  .bottle[data-selected="true"] .face {
+    transition: none !important;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

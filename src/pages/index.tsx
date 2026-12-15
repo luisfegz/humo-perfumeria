@@ -10,6 +10,7 @@ import { Product } from "../../models/Product";
 import { withCurrentPricesAll } from "../../lib/pricing.js";
 import { Category } from "../../models/Category";
 import CarouselSlider from "../../components/global/CarouselSlider";
+import RecentShelf from "../../components/global/RecentShelf";
 // import PromoPopup from "../../components/global/PromoPopup";         // imagen de promo pendiente (la actual es de Beast Supply)
 
 interface CategoryTile {
@@ -31,6 +32,9 @@ export default function Home({ newProducts, mainCategories }: HomeProps) {
       <section className="w-full">
         <CarouselSlider />
       </section>
+
+      {/* Repisa con los 3 productos más recientes (se actualiza sola al subir o borrar productos) */}
+      <RecentShelf products={newProducts} />
 
       {/* Tiles de categorías (salen de la colección Category, sin cambios en el schema) */}
       {mainCategories?.length > 0 && (

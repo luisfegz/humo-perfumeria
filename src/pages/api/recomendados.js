@@ -3,7 +3,7 @@ import { Product } from "../../../models/Product.js";
 import { withCurrentPricesAll } from "../../../lib/pricing.js";
 
 const LIMIT = 4;
-const FIELDS = { title: 1, images: 1, price: 1, priceCOL: 1, weightAndPrices: 1, properties: 1 };
+const FIELDS = { title: 1, images: 1, price: 1, weightAndPrices: 1, properties: 1 };
 
 // Recomendados del popup: primero lo que la persona vio hace poco, luego lo más nuevo
 export default async function handle(req, res) {

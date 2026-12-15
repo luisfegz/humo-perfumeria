@@ -16,11 +16,11 @@ export default function RecentShelf({ products = [], title = "Recién llegados" 
 
   return (
     <section className={styles.shelf} aria-labelledby="recent-shelf-title">
-      <h2 id="recent-shelf-title" className={styles.wordmark}>
+      <h2 id="recent-shelf-title" className={styles.wordmark} data-reveal="title">
         {title}
       </h2>
 
-      <ul className={styles.row}>
+      <ul className={styles.row} data-reveal-group>
         {items.map((p) => {
           const isSelected = selected === p._id;
           return (

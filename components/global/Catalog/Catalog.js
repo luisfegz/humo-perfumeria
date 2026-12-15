@@ -180,7 +180,7 @@ export default function Catalog({ title, categories = [], activeId = null, produ
         </div>
 
         {visible.length > 0 ? (
-          <div className={`grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 ${COLUMNS[columns]}`}>
+          <div data-reveal-group className={`grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 ${COLUMNS[columns]}`}>
             {visible.map((p) => <CatalogCard key={p._id} product={p} />)}
           </div>
         ) : (

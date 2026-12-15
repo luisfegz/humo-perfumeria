@@ -52,7 +52,7 @@ const TRUST = [
 export function TrustRow() {
   return (
     <section className="border-y border-humo-line bg-white">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-10">
+      <div data-reveal-group className="mx-auto grid max-w-[1400px] grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-10">
         {TRUST.map(({ icon: Icon, title, text }) => (
           <div key={title} className="flex flex-col items-center text-center gap-2">
             <Icon className="h-7 w-7 text-humo-ink" strokeWidth={1.2} />

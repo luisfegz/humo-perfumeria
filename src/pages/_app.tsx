@@ -4,6 +4,7 @@ import type { AppProps } from "next/app";
 import localFont from "next/font/local";
 import { CartContextProvider } from "../../components/global/CartContext.js";
 import WelcomePopup from "../../components/global/WelcomePopup.js";
+import { useScrollReveal } from "../../components/global/ScrollReveal.js";
 
 // HUMO Perfumería: Cinzel para títulos, Inter para texto
 
@@ -22,6 +23,7 @@ const body = localFont({
 });
 
 export default function App({ Component, pageProps }: AppProps) {
+  useScrollReveal();
   return (
     <main className={`${heading.variable} ${body.variable} font-body`}>
       <CartContextProvider>

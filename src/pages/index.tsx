@@ -39,7 +39,7 @@ export default function Home({ newProducts, mainCategories }: HomeProps) {
       {/* Tiles de categorías (salen de la colección Category, sin cambios en el schema) */}
       {mainCategories?.length > 0 && (
         <section className="border-b border-humo-line">
-          <div className="mx-auto flex max-w-[1400px] gap-3 overflow-x-auto px-4 py-8 md:flex-wrap md:justify-center md:px-10">
+          <div data-reveal-group className="mx-auto flex max-w-[1400px] gap-3 overflow-x-auto px-4 py-8 md:flex-wrap md:justify-center md:px-10">
             {mainCategories.map((cat) => (
               <Link
                 key={cat._id}
